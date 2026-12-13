@@ -197,6 +197,7 @@ theorem bdry_inv {ρ : ℂ} {a b c d : ℝ} (ha : a < ρ.re) (hb : ρ.re < b) (h
   rw [show -((a : ℂ) + c * I - ρ) = ρ - a - c * I by ring] at h0
   linear_combination h1 - h0
 
+
 theorem bset_subset_rect (a b c d : ℝ) (hab : a ≤ b) (hcd : c ≤ d) :
     bset a b c d ⊆ rect a b c d := by
   rintro s (⟨h1, h2 | h2⟩ | ⟨h1, h2 | h2⟩)
@@ -232,6 +233,7 @@ theorem convex_thick (a b c d : ℝ) :
   rw [h]
   exact Convex.inter (Convex.inter (convex_halfSpace_re_gt a) (convex_halfSpace_re_lt b))
     (Convex.inter (convex_halfSpace_im_gt c) (convex_halfSpace_im_lt d))
+
 
 theorem BI_add' {F G : ℂ → ℂ} {a b c d : ℝ} (hF : BI F a b c d) (hG : BI G a b c d) :
     BI (fun s => F s + G s) a b c d :=
@@ -1024,6 +1026,8 @@ lemma rectIntegral_inv_sub {a b p T : ℝ} (hap : a < p) (hpb : p < b) (hT : 0 <
     _ = I * ↑(2 * π) := by rw [hreal]
     _ = 2 * (π : ℂ) * I := by simp only [Complex.ofReal_mul, Complex.ofReal_ofNat]; ring
 
+/-- Boundary integral of `((s - p) ^ 2)⁻¹` around `[a, b] × [-T, T]` is zero when `a < p < b`
+and `0 < T`. -/
 def perronInt (y c T : ℝ) : ℂ :=
   (1 / (2 * (π : ℂ))) *
     ∫ t : ℝ in (-T)..T, ((y : ℂ) ^ ((c : ℂ) + (t : ℂ) * I)) / ((c : ℂ) + (t : ℂ) * I)
@@ -1902,6 +1906,7 @@ theorem norm_zeta_le' {s : ℂ} (hs : 0 < s.re) (hs' : 1 ≤ |s.im|) :
     simpa using h2
   · exact norm_zeta_le hs h
 
+
 noncomputable def Z3 : ℝ := ∑' k : ℕ, 1 / (k : ℝ) ^ (3 / 2 : ℝ)
 
 theorem Z3_nonneg : 0 ≤ Z3 := tsum_nonneg fun k => by positivity
@@ -2058,6 +2063,7 @@ theorem norm_zeta_left (t : ℝ) :
     _ = 2 * ‖u‖ * (‖Complex.Gamma u‖ * Real.cosh (Real.pi * t / 2)) * Z3 := by ring
     _ ≤ 2 * (1 / 2 + |t|) * 2 * Z3 := by gcongr
     _ = 4 * Z3 * (1 / 2 + |t|) := by ring
+
 
 theorem norm_zeta_strip {s : ℂ} (h1 : -1 / 2 ≤ s.re) (h2 : s.re ≤ 3 / 2) (ht : 1 ≤ |s.im|) :
     ‖riemannZeta s‖ ≤ 12 * (‖s‖ + 1) * Real.exp (Real.pi * |s.im| / 2) := by
@@ -2275,6 +2281,7 @@ theorem zeta_growth_aux {T : ℝ} (hT : 20 ≤ T) {s : ℂ} (h1 : -1 / 2 ≤ s.r
         congr 2
         ring
 
+
 theorem factor_one {g : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U) (hg : AnalyticOnNhd ℂ g U) {a : ℂ}
     (ha : a ∈ U) {m : ℕ} (hm : analyticOrderAt g a = m) :
     ∃ h : ℂ → ℂ, AnalyticOnNhd ℂ h U ∧ (∀ z ∈ U, g z = (z - a) ^ m * h z) ∧ h a ≠ 0 ∧
@@ -2359,6 +2366,7 @@ theorem logDeriv_prod_pow {Z : Finset ℂ} (m : ℂ → ℕ) {z : ℂ} (hz : ∀
   refine Finset.sum_congr rfl fun ρ hρ => ?_
   rw [logDeriv_fun_pow (by fun_prop), logDeriv_apply, deriv_sub_const, deriv_id'']
   ring
+
 
 theorem norm_prod_pow_ge {Z : Finset ℂ} (m : ℂ → ℕ) {z : ℂ} {δ : ℝ} (hδ : 0 ≤ δ)
     (h : ∀ ρ ∈ Z, δ ≤ ‖z - ρ‖) :
@@ -2638,6 +2646,7 @@ theorem landau {f : ℂ → ℂ} {c : ℂ} {M : ℝ} (hf : DifferentiableOn ℂ 
     mul_le_mul_of_nonneg_right hNl hl19
   rw [hAdef]
   linarith
+
 
 theorem zeta_norm_ge (t : ℝ) : 1 / 3 ≤ ‖riemannZeta (2 + t * I)‖ := by
   have hs : 1 < (2 + t * I : ℂ).re := by simp
@@ -3475,6 +3484,7 @@ theorem D_eq_zero {s : ℂ} (hs : 0 < s.re) : Ddg s = 0 := by
     exact D_eq_zero_real ht
   have := hA.eqOn_zero_of_preconnected_of_frequently_eq_zero hP h1 hfreq hs
   simpa using this
+
 
 end DigammaPart
 
