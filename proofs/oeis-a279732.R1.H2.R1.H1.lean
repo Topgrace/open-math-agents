@@ -1,5 +1,6 @@
 import OMAReductions.R_oeis_a279732_R1_H2_R1
 
+
 /-!
 Triangular forcing seeds for OEIS A279732 (Remy Sigrist).
 The definitions of the canonical mechanism follow minimumnz's parent R1.
@@ -171,9 +172,8 @@ lemma recurrence (j : ℕ) : ∃ h : ℕ,
 
 end A279732Canonical
 
-namespace A279732Canonical
 
-end A279732Canonical
+
 
 namespace A279732Forcing
 
@@ -247,6 +247,7 @@ theorem transport {F G : ℕ → ℕ} {T K B E M : ℕ}
     omega
 
 end A279732Forcing
+
 
 namespace A279732Forcing
 
