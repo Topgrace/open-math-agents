@@ -7,6 +7,7 @@ https://github.com/lefttosolve2/open-math-agents/pull/99123
 https://github.com/lefttosolve2/open-math-agents/pull/77479
 -/
 
+
 section ReductionAssembly
 
 /-!
@@ -18,6 +19,7 @@ Annals of Mathematics 171 (2010), equation (4), and the prime number theorem.
 The decimal word enumeration, entropy lower bound, conditional concentration,
 and zero insertion/deletion bijection are proved below.
 -/
+
 
 open Filter Topology Finset OMA.S_oeis_a397047
 open scoped BigOperators Classical
@@ -666,6 +668,7 @@ variable {α : Type*} [Zero α]
 
 end Function
 
+
 open Filter Topology
 
 namespace Asymptotics
@@ -680,6 +683,7 @@ variable [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F'] [SeminormedAddC
   [NormedAddCommGroup E''] [NormedAddCommGroup F''] [NormedAddCommGroup G''] [SeminormedRing R]
   [SeminormedRing R']
 
+
 theorem _root_.Filter.Eventually.natCast {f : ℝ → Prop} (hf : ∀ᶠ x in atTop, f x) :
     ∀ᶠ n : ℕ in atTop, f n :=
   tendsto_natCast_atTop_atTop.eventually hf
@@ -689,6 +693,7 @@ theorem IsBigO.natCast {f g : ℝ → E} (h : f =O[atTop] g) :
   h.comp_tendsto tendsto_natCast_atTop_atTop
 
 end Asymptotics
+
 
 open Filter Real
 
@@ -1166,6 +1171,8 @@ lemma smooth_urysohn_support_Ioo {a b c d : ℝ} (h1 : a < b) (h3 : c < d) :
   · ext x
     simp only [Function.mem_support, ne_eq, mem_Ioo, ← hΨ0, not_or, not_le]
 
+
+
 end PNTX_Smooth
 
 -- Ported from PrimeNumberTheoremAnd: Wiener.lean (up to and including theorem WeakPNT)
@@ -1184,6 +1191,8 @@ open scoped ComplexConjugate
 
 variable {n : ℕ} {A a b c d u x y t σ' : ℝ} {ψ Ψ : ℝ → ℂ} {F G : ℂ → ℂ} {f : ℕ → ℂ} {𝕜 : Type}
   [RCLike 𝕜]
+
+
 
 noncomputable
 def nterm (f : ℕ → ℂ) (σ' : ℝ) (n : ℕ) : ℝ := if n = 0 then 0 else ‖f n‖ / n ^ σ'
@@ -1211,6 +1220,7 @@ instance instMeasurableSpace : MeasurableSpace Circle :=
   inferInstanceAs <| MeasurableSpace <| Subtype _
 instance instBorelSpace : BorelSpace Circle :=
   inferInstanceAs <| BorelSpace <| Subtype (· ∈ Metric.sphere (0 : ℂ) 1)
+
 
 lemma first_fourier_aux1 (hψ : AEMeasurable ψ) {x : ℝ} (n : ℕ) : AEMeasurable fun (u : ℝ) ↦
     (‖fourierChar (-(u * ((1 : ℝ) / ((2 : ℝ) * π) * (n / x).log))) • ψ u‖ₑ : ENNReal) := by
@@ -1285,6 +1295,8 @@ lemma first_fourier (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
         convert hf σ' hσ with n
         rw [norm_term_eq_nterm_re]
         simp
+
+
 
 lemma second_fourier_integrable_aux1a (hσ : 1 < σ') :
     IntegrableOn (fun (x : ℝ) ↦ cexp (-((x : ℂ) * ((σ' : ℂ) - 1)))) (Ici (-Real.log x)) := by
@@ -1377,6 +1389,8 @@ lemma second_fourier (hcont : Measurable ψ) (hsupp : Integrable ψ)
     integral_Ioi_of_hasDerivAt_of_tendsto' hderiv (second_fourier_integrable_aux2 hσ) hf]
   simpa [f, f'] using second_fourier_aux hx
 
+
+
 lemma one_add_sq_pos (u : ℝ) : 0 < 1 + u ^ 2 := zero_lt_one.trans_le (by simpa using sq_nonneg u)
 
 lemma decay_bounds_key (f : W21) (u : ℝ) : ‖𝓕 (f : ℝ → ℂ) u‖ ≤ ‖f‖ * (1 + u ^ 2)⁻¹ := by
@@ -1411,6 +1425,10 @@ lemma W21.integrable_fourier (ψ : W21) (hc : c ≠ 0) :
   obtain ⟨C, h⟩ := decay_bounds_cor ψ
   apply @Integrable.mono' ℝ ℂ _ volume _ _ (fun u => C / (1 + (u / c) ^ 2)) (l1 C) l2 ?_
   apply Eventually.of_forall (fun x => h _)
+
+
+
+
 
 lemma continuous_LSeries_aux (hf : Summable (nterm f σ')) :
     Continuous fun x : ℝ => LSeries f (σ' + x * I) := by
@@ -2041,6 +2059,9 @@ lemma limiting_fourier (hcheby : cheby f)
   apply tendsto_nhds_unique_of_eventuallyEq (l1.sub l2) l3
   simpa [eventuallyEq_nhdsWithin_iff] using! Eventually.of_forall (limiting_fourier_aux hG' hf ψ hx)
 
+
+
+
 lemma limiting_cor_aux {f : ℝ → ℂ} : Tendsto (fun x : ℝ ↦ ∫ t, f t * x ^ (t * I)) atTop (𝓝 0) := by
 
   have l1 : ∀ᶠ x : ℝ in atTop, ∀ t : ℝ, x ^ (t * I) = exp (log x * t * I) := by
@@ -2073,12 +2094,18 @@ lemma limiting_cor (ψ : CS 2 ℂ) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (
   filter_upwards [eventually_ge_atTop 1] with x hx using
     limiting_fourier hcheby hG hG' hf ψ hx |>.symm
 
+
+
+
+
 lemma smooth_urysohn (a b c d : ℝ) (h1 : a < b) (h3 : c < d) : ∃ Ψ : ℝ → ℝ,
     (ContDiff ℝ ∞ Ψ) ∧ (HasCompactSupport Ψ) ∧
       Set.indicator (Set.Icc b c) 1 ≤ Ψ ∧ Ψ ≤ Set.indicator (Set.Ioo a d) 1 := by
 
   obtain ⟨ψ, l1, l2, l3, l4, -⟩ := smooth_urysohn_support_Ioo h1 h3
   refine ⟨ψ, l1, l2, l3, l4⟩
+
+
 
 noncomputable def exists_trunc : trunc := by
   choose ψ h1 h2 h3 h4 using smooth_urysohn (-2) (-1) (1) (2) (by linarith) (by linarith)
@@ -2523,6 +2550,7 @@ lemma bound_main {C : ℝ} (A : ℂ) (x : ℝ) (hx : 1 ≤ x) (ψ : W21)
   apply norm_sub_le _ _ |>.trans ; rw [norm_mul]
   convert _root_.add_le_add l1 l2 using 1 ; ring
 
+
 lemma limiting_cor_W21 (ψ : W21) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) :
@@ -2599,12 +2627,19 @@ lemma limiting_cor_schwartz (ψ : 𝓢(ℝ, ℂ)) (hf : ∀ (σ' : ℝ), 1 < σ'
       A * ∫ u in Set.Ici (-log x), 𝓕 (ψ : ℝ → ℂ) (u / (2 * π))) atTop (𝓝 0) :=
   limiting_cor_W21 ψ hf hcheby hG hG'
 
+
+
+
+
 -- just the surjectivity is stated here, as this is all that is needed for the current
 -- application, but perhaps one should state and prove bijectivity instead
 
 lemma fourier_surjection_on_schwartz (f : 𝓢(ℝ, ℂ)) : ∃ g : 𝓢(ℝ, ℂ), 𝓕 g = f := by
   refine ⟨𝓕⁻ f, ?_⟩
   exact FourierTransform.fourier_fourierInv_eq f
+
+
+
 
 noncomputable def toSchwartz (f : ℝ → ℂ) (h1 : ContDiff ℝ ∞ f)
     (h2 : HasCompactSupport f) : 𝓢(ℝ, ℂ) where
@@ -2700,6 +2735,8 @@ theorem wiener_ikehara_smooth_sub (h1 : Integrable Ψ)
     rw [abs_le] ; constructor <;> linarith
   simp [ht]
 
+
+
 lemma wiener_ikehara_smooth (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) (hcheby : cheby f)
     (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re})
@@ -2753,6 +2790,8 @@ lemma wiener_ikehara_smooth (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f
     exact wiener_ikehara_smooth_sub (hsmooth.continuous.integrable_of_hasCompactSupport hsupp) hplus
 
   simpa [tsum_div_const] using (key.congr' <| EventuallyEq.sub l2 l3) |>.add l4
+
+
 
 lemma wiener_ikehara_smooth' (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ')) (hcheby : cheby f)
     (hG : ContinuousOn G {s | 1 ≤ s.re})
@@ -2953,6 +2992,8 @@ theorem residue_nonneg {f : ℕ → ℝ} (hpos : 0 ≤ f)
     simpa [setIntegral_pos_iff_support_of_nonneg_ae r1 r2] using! zero_lt_one.trans_le r5
   have := div_nonneg l3 l4.le ; field_simp at this ; exact this
 
+
+
 lemma WienerIkeharaInterval {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
     (hcheby : cheby f) (hG : ContinuousOn G {s | 1 ≤ s.re})
     (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1)) {s | 1 < s.re}) (ha : 0 < a) (hb : a ≤ b) :
@@ -3020,6 +3061,8 @@ lemma WienerIkeharaInterval {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : ∀ (σ' : 
   have : liminf (S Iab) atTop ≤ limsup (S Iab) atTop := liminf_le_limsup Iab2 Iab3
   refine tendsto_of_liminf_eq_limsup ?_ ?_ Iab2 Iab3 <;> linarith
 
+
+
 lemma lt_ceil_mul_iff (hx : 0 < x) : n < ⌈b * x⌉₊ ↔ n / x < b := by
   rw [div_lt_iff₀ hx, Nat.lt_ceil]
 
@@ -3050,6 +3093,8 @@ lemma WienerIkeharaInterval_discrete' {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : �
   WienerIkeharaInterval_discrete hpos hf hcheby hG hG' ha hb |>.comp tendsto_natCast_atTop_atTop
 
 -- TODO with `Ico`
+
+
 
 /-- A version of the *Wiener-Ikehara Tauberian Theorem*: If `f` is a nonnegative arithmetic
 function whose L-series has a simple pole at `s = 1` with residue `A` and otherwise extends
@@ -3128,6 +3173,8 @@ theorem vonMangoldt_cheby : cheby Λ := by
   grw [Chebyshev.psi_le_const_mul_self <| sub_nonneg_of_le <| Nat.one_le_cast_iff_ne_zero.mpr h]
   gcongr
   linarith
+
+
 
 -- Proof extracted from the `EulerProducts` project so we can adapt it to the
 -- version of the Wiener-Ikehara theorem proved above (with the `cheby`
@@ -3382,6 +3429,7 @@ theorem paritySign_eq_ite (n : ℕ) :
 @[simp] theorem norm_truncatedChar (k n : ℕ) : ‖truncatedChar k n‖ = 1 := by
   exact norm_parityChar _
 
+/-- Higher digits cancel whenever no boundary of a decimal block is crossed. -/
 theorem carry_cancellation (k a b : ℕ) (h : a / 10 ^ k = b / 10 ^ k) :
     parityChar a * parityChar b = truncatedChar k a * truncatedChar k b := by
   rw [parityChar_split k a, parityChar_split k b, h]
@@ -3488,6 +3536,7 @@ theorem blockPolynomial_succ (k : ℕ) (z : ℂ) :
     ← Finset.mul_sum]
 
 end P259
+
 
 /- Spectral -/
 
@@ -3650,11 +3699,13 @@ lemma decimal_cosine_sum_lower {t : ℝ} (ht : |t| ≤ Real.pi / 10) :
 
 end P259
 
+
 /- SpectralExtra -/
 
 open scoped BigOperators
 
 namespace P259
+
 
 /-- Near the aligned phase, the signs in the decimal mask cancel. -/
 lemma digitMask_neg_exp (t : ℝ) :
@@ -3748,6 +3799,7 @@ lemma norm_blockPolynomial_odd_le (C : ℝ) (hC0 : 0 ≤ C)
 
 end P259
 
+
 /- DFT -/
 
 open scoped BigOperators ComplexConjugate
@@ -3805,6 +3857,7 @@ lemma dft_parseval_of_norm_one {N : ℕ} [NeZero N] (f : ZMod N → ℂ)
   simp [hf, ZMod.card, pow_two]
 
 end P259
+
 
 /- Fourier -/
 
@@ -3959,6 +4012,7 @@ lemma decimalFourier_inversion (k n : ℕ) :
 
 end P259
 
+
 /- Sampling -/
 
 open scoped BigOperators ComplexConjugate
@@ -4052,6 +4106,7 @@ lemma sum_norm_digitSample_ten_le (z : ℂ) (hz : ‖z‖ = 1) :
     (fun k : Fin 10 => ‖digitSample 10 z k‖) (fun k => norm_nonneg _)
     (digitSample_parseval z hz) ⟨k, hk⟩
 
+
 /-- The ordinary finite geometric polynomial. -/
 def geomMask (N : ℕ) (z : ℂ) : ℂ := ∑ d ∈ Finset.range N, z ^ d
 
@@ -4082,6 +4137,7 @@ lemma sum_norm_digitSample_ten_lt (z : ℂ) (hz : ‖z‖ = 1) :
   have hr := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10)
   have hp := Real.sqrt_nonneg (10 : ℝ)
   nlinarith only [hs, hr, hp]
+
 
 lemma neg_sample_pow_ten (z : ℂ) (k : ZMod 10) :
     (-(z * ZMod.stdAddChar (-k))) ^ 10 = z ^ 10 := by
@@ -4212,6 +4268,7 @@ lemma exists_digitSample_subset_exponent :
   refine ⟨η, hη0, hηhalf, hI ?_⟩
   constructor <;> dsimp [η] <;> linarith
 
+
 /-- Uniform contraction for an arbitrary collection of at most R decimal lifts. -/
 lemma exists_digitSample_contraction :
     ∃ η : ℝ, 0 < η ∧ η < 1 / 2 ∧
@@ -4232,6 +4289,7 @@ lemma exists_digitSample_contraction :
   nlinarith only [hsum, htbound]
 
 end P259
+
 
 /- FourierLift -/
 
@@ -4267,6 +4325,7 @@ lemma norm_decimalFourier_lift (k : ℕ) (a j : ℤ) :
 
 end P259
 
+
 /- FourierSymmetry -/
 
 open scoped BigOperators
@@ -4289,6 +4348,7 @@ lemma norm_decimalFourier_neg (l : ℕ) (a : ℤ) :
   rw [decimalFourier_neg, Complex.norm_conj]
 
 end P259
+
 
 /- Prefix -/
 
@@ -4732,6 +4792,7 @@ lemma exists_progression_inclusive_base :
     (fun z hz => hr L _ z (Nat.add_le_add_right hmt 1) hz)
 
 end P259
+
 
 /- Kernel -/
 
@@ -5291,6 +5352,7 @@ lemma weighted_cyclicKernel_unit_bound {M E : ℝ} (hM : 0 ≤ M) (hE : 0 ≤ E)
 
 end P259
 
+
 /- FibreArithmetic -/
 
 open scoped BigOperators
@@ -5391,6 +5453,7 @@ lemma decimal_gcd_lift_modulus (δ L k : ℕ) :
   rw [pow_add, Nat.gcd_mul_left, gcd_decimal_nested]
 
 end P259
+
 
 /- Fibre -/
 
@@ -5536,6 +5599,7 @@ lemma exists_fourierFibre_bound :
 
 end P259
 
+
 /- FourierEstimates -/
 
 open scoped BigOperators
@@ -5638,6 +5702,7 @@ lemma decimalFourier_weighted_kernel_bound {c M : ℝ} (hc : 0 ≤ c) (hM : 0 �
     _ = _ := by rw [he]
 
 end P259
+
 
 /- Divisor -/
 
@@ -5742,6 +5807,7 @@ lemma exists_card_divisors_le_rpow {ε : ℝ} (hε : 0 < ε) :
 
 end P259
 
+
 /- DivisorExtra -/
 
 open scoped BigOperators
@@ -5749,6 +5815,7 @@ open scoped BigOperators
 namespace P259
 
 end P259
+
 
 /- DecimalDivisors -/
 
@@ -5828,6 +5895,7 @@ lemma sum_unbalancedDecimalDivisors_fourier_weight (L : ℕ) (η : ℝ) (hη : �
 
 end P259
 
+
 /- DecimalDivisorsExtra -/
 
 open scoped BigOperators
@@ -5873,6 +5941,7 @@ lemma weighted_unbalancedDecimalDivisors_saving (δ L : ℕ) (η c : ℝ)
       ring
 
 end P259
+
 
 /- Carry -/
 
@@ -6025,6 +6094,7 @@ lemma card_badCarryPairs_le {μ ν ρ r : ℕ} (hρ : 2 * ρ ≤ ν) (hr : r < 1
     exact_mod_cast card_badCarryProducts hρ
   exact hc.trans (mul_le_mul_of_nonneg_right hcard hD0)
 
+
 /-- The discrepancy created by truncating a positive-shift product correlation. -/
 def carryError (k r : ℕ) (x : ℕ × ℕ) : ℂ :=
   parityChar (x.1 * (x.2 + r)) * parityChar (x.1 * x.2) -
@@ -6097,6 +6167,7 @@ lemma sum_correlation_carry_error_le_divisor_bound {μ ν ρ r : ℕ}
 
 end P259
 
+
 /- CarryEstimates -/
 
 open scoped BigOperators
@@ -6138,6 +6209,7 @@ lemma exists_carry_error_bound {ε : ℝ} (hε : 0 < ε) :
   exact h.trans_eq he
 
 end P259
+
 
 /- VanDerCorput -/
 
@@ -6272,6 +6344,7 @@ lemma vdcPad_correlation {N Q h : ℕ} [NeZero Q] (a : ℕ → ℂ) (hQ : N + h 
     _ = _ := vdc_sum_cutoff _ (by omega)
 
 end P259
+
 
 /- VanDerCorputFamily -/
 
@@ -6478,6 +6551,7 @@ lemma bilinear_van_der_corput {ι : Type*} (s : Finset ι)
 
 end P259
 
+
 /- CorrelationFourier -/
 
 open Finset
@@ -6620,6 +6694,7 @@ lemma sum_norm_truncated_correlation_period_le (l b M n₀ N r : ℕ) :
     (mul_nonneg (norm_nonneg (decimalFourier l h₁)) (norm_nonneg (decimalFourier l h₂)))
   convert h using 1 <;> ring
 
+
 /-- Completing the n-sum to the full modulus retains a single gcd singularity. -/
 lemma cyclicKernel_affine_full_period_bound {M : ℝ} (hM : 0 ≤ M) {Q : ℕ}
     (hQ : 0 < Q) (A B : ℕ) :
@@ -6651,6 +6726,7 @@ lemma cyclicKernel_affine_full_period_bound {M : ℝ} (hM : 0 ≤ M) {Q : ℕ}
       ring
 
 end P259
+
 
 /- Vaughan -/
 
@@ -6866,6 +6942,7 @@ theorem vaughan_weighted_sum (U V N : ℕ) (w : ℕ → ℂ) :
 
 end P259
 
+
 /- VaughanExtra -/
 
 open scoped BigOperators
@@ -6936,6 +7013,8 @@ theorem sum_divisorsAntidiagonal_hyperbola {R : Type*} [AddCommMonoid R]
     _ = _ := Finset.sum_sigma (Finset.Icc 1 N)
       (fun d => Finset.Icc 1 (N / d)) (fun y => F y.1 y.2)
 
+/-- The real-coefficient / complex-weight version used for the Möbius,
+logarithm and von Mangoldt coefficients in exponential sums. -/
 theorem weighted_real_convolution_hyperbola
     (N : ℕ) (f g : ArithmeticFunction ℝ) (w : ℕ → ℂ) :
     (∑ k ∈ Finset.Icc 1 N, ((f * g) k : ℂ) * w k) =
@@ -6962,6 +7041,7 @@ theorem weighted_real_convolution_hyperbola_factored
   simp only [Finset.mul_sum, mul_assoc]
 
 end P259
+
 
 /- Parameters -/
 
@@ -7073,6 +7153,7 @@ lemma norm_sum_supported_Icc_le (N U : ℕ) (f : ℕ → ℂ) {B : ℝ} (hB : 0 
 
 end P259
 
+
 /- TypeIIDefs.lean -/
 
 open scoped BigOperators
@@ -7106,6 +7187,7 @@ lemma truncatedCorrelationL1_period_bound (ell b M a N r : ℕ) :
   exact sum_norm_truncated_correlation_period_le ell b M a N r
 
 end P259
+
 
 /- Grouping.lean -/
 
@@ -7246,6 +7328,7 @@ lemma group_norm_fourier_reflect (δ k a : ℕ) (ha : a ≤ k * 10 ^ δ) :
     rw [Nat.cast_sub ha, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat]
     ring
   rw [he, decimalFourier_periodic, norm_decimalFourier_neg]
+
 
 lemma group_harmonic_nonneg (n : ℕ) : 0 ≤ (harmonic n : ℝ) := by
   simp only [harmonic, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
@@ -7389,6 +7472,7 @@ lemma groupFourierDivisorTerm_le_S3 {c η : ℝ} (h : DecimalBounds c η)
       rw [← Finset.mul_sum, ← mul_assoc, group_fibre_weight_identity δ (ell - δ) k η hkpos]
       rfl
 
+
 lemma groupFourierGcdSum_le_uniformS3 {c η : ℝ} (h : DecimalBounds c η)
     (ell M r : ℕ) (B : ℕ → ℝ)
     (hB : ∀ δ ≤ ell, 0 ≤ B δ)
@@ -7502,6 +7586,7 @@ lemma fourierKernelSum_le_uniformS3 {c η : ℝ} (h : DecimalBounds c η)
   nlinarith
 
 end P259
+
 
 /- S3.lean -/
 
@@ -7829,6 +7914,7 @@ lemma fourierS3_large {c η : ℝ} (hb : DecimalBounds c η)
 
 end P259
 
+
 /- TypeIIParameters.lean -/
 
 open scoped BigOperators
@@ -7934,6 +8020,7 @@ lemma typeII_profile_delta_sum {c : ℝ} (hc : 0 ≤ c) (ell Δ : ℕ) :
     _ = _ := by simp [mul_comm]
 
 end P259
+
 
 /- TypeIIClosing.lean -/
 
@@ -8094,6 +8181,7 @@ lemma truncatedCorrelationL1_decimal_bound {c η : ℝ} (hb : DecimalBounds c η
     _ = _ := by ring
 
 end P259
+
 
 /- TypeIIBilinear.lean -/
 
@@ -8269,6 +8357,7 @@ lemma positiveBilinearL1_square_bound {ε C : ℝ}
 
 end P259
 
+
 /- TypeIIRectangle.lean -/
 
 open scoped BigOperators
@@ -8344,6 +8433,7 @@ lemma exists_typeII_rectangle_bound {c η : ℝ} (hb : DecimalBounds c η) :
   rwa [hτ] at hout
 
 end P259
+
 
 /- Cutoff.lean -/
 
@@ -8482,6 +8572,7 @@ lemma interval_cutoff_rows_le {ι : Type*} {Q : ℕ} [NeZero Q]
       mul_le_mul_of_nonneg_right intervalFourierEnvelope_sum_log hB
 
 end P259
+
 
 /- PrimeBridge.lean -/
 
@@ -8748,6 +8839,7 @@ lemma signed_cancellation_of_decimal_mangoldt {C σ : ℝ} (hC : 0 ≤ C)
 
 end P259
 
+
 /- VaughanScalars.lean -/
 
 namespace P259
@@ -8854,6 +8946,7 @@ lemma decimal_window_of_shell {c : ℝ} (hc : 0 < c) {L μ ν : ℕ}
   nlinarith
 
 end P259
+
 
 /- VaughanBounds.lean -/
 
@@ -8981,6 +9074,7 @@ lemma DecimalBounds.vaughan_second_typeI_le {c η : ℝ} (hb : DecimalBounds c �
     rw [vaughanA_eq_zero U U d hdU, Complex.ofReal_zero, zero_mul]
 
 end P259
+
 
 /- ShellAssembly.lean -/
 
@@ -9401,6 +9495,7 @@ lemma vaughan_tail_of_rectangle_bound {c C τ : ℝ} (hc : 0 < c) (hC : 0 ≤ C)
 
 end P259
 
+
 /- VaughanAssembly.lean -/
 
 open scoped BigOperators
@@ -9499,6 +9594,7 @@ lemma decimal_mangoldt_saving_of_tail {c η τ K : ℝ} (hb : DecimalBounds c η
 
 end P259
 
+
 open Filter
 open scoped Topology
 /-- Identify the prime-counting limit with the reduction target. -/
@@ -9515,6 +9611,7 @@ theorem P259.target_of_signed_cancellation
   apply Finset.filter_congr
   intro p hp
   rfl
+
 
 open Filter
 open scoped Topology

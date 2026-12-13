@@ -1,24 +1,11 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H1_R1_H1_R1_H2_R2_H4_R1
--- Credit: @RGerhardt-Pressmind
 
-/-! The eight remaining small allocations in the 991 residual equations of Erdős 1052. -/
+
+
 
 section
 
-/-
-# The two lowest allocations of the 991 case
 
-From the exact raw 991 residual equations, `no_fixed_320_364` rules out
-`(j,w)=(320,(15,19*991))` and `(364,(10,991))`. At 320 the odd source
-has 7, 223, 1783 and 8191. At 364 the binary source has 31 and 991.
-The upper bounds for their prime forests contradict the required lower
-masses.
-
-The finite forest tables and original source estimates are from
-`RGerhardt-Pressmind/open-math-agents`, in particular
-`Weight257CompanionRecords.lean` (70c1149ff5d470243277f6c470a46a7f4aa5be10)
-and `Weight257Index391.lean` (77d299e172ded521493839ea8761d8b1226956f3).
--/
 
 section
 
@@ -113,7 +100,7 @@ private theorem mixed_repr {p k l : ℕ} (h : p+1=2^k*257^l) :
   rw [deficit,e]
   simp [div_eq_mul_inv,mul_comm]
 
-/- Sum of the reciprocals indexed by any rectangle of mixed exponents. -/
+
 theorem mixed_sum_from (s : Finset ℕ) (K L : ℕ)
     (repr : ∀p∈s,∃ k l : ℕ, K≤ k ∧ L≤ l ∧ p+1=2^k*257^l) :
     ∑ p∈s,deficit p ≤ 2*(((1/2:ℚ)^K/(1-1/2))*((1/257:ℚ)^L/(1-1/257))) := by
@@ -140,8 +127,7 @@ theorem mixed_sum_from (s : Finset ℕ) (K L : ℕ)
     obtain ⟨p,hp,rfl⟩ := mem_image.mp hz
     exact ⟨(hf p hp).1,(hf p hp).2.1⟩)
 
-/- A dyadic layer above a threshold contributes at most four over the
-threshold, uniformly in its fixed odd part. -/
+
 theorem layer_threshold (s : Finset ℕ) {D M : ℕ} (hd : 0< D) (hm : 0< M)
     (repr : ∀p∈s,∃ k : ℕ, p+1=2^k*D) (large : ∀p∈s,M≤ p+1) :
     ∑ p∈s,deficit p ≤ 4/(M:ℚ) := by
@@ -188,9 +174,7 @@ theorem layer_threshold (s : Finset ℕ) {D M : ℕ} (hd : 0< D) (hm : 0< M)
       ring
     _ ≤ _ := div_le_div_of_nonneg_left (by norm_num) (by exact_mod_cast hm) maxQ
 
-/- Uniform mixed-root tail bound above a chosen threshold.  The first L
-odd-exponent layers contribute at most 4/M apiece and all later layers
-together at most 3/M. -/
+
 theorem mixed_threshold (s : Finset ℕ) {M L : ℕ} (hm : 0< M) (cut : M≤257^(L+1))
     (repr : ∀p∈s,∃ k l : ℕ, 1≤ k ∧ 1≤ l ∧ p+1=2^k*257^l)
     (large : ∀p∈s,M≤ p+1) :
@@ -241,7 +225,7 @@ theorem mixed_threshold (s : Finset ℕ) {M L : ℕ} (hm : 0< M) (cut : M≤257^
     _ ≤ (L:ℚ)*(4/M)+3/M := add_le_add small high
     _ = _ := by ring
 
-/- A common bound for both Mersenne and mixed leaves beyond M. -/
+
 theorem combined_threshold (s : Finset ℕ) {M L : ℕ} (hm : 0< M)
     (cut : M≤257^(L+1)) (room : 4*L+7 < M) (low : ∀p∈s,2≤ p)
     (large : ∀p∈s,M≤ p+1)
@@ -845,9 +829,7 @@ theorem cap {P R : Finset ℕ} (pr : ∀p∈P,p.Prime ∧ p≠2) (r : Rules P)
 
 end OMA.Weight257QuotaForest
 
-/- Multiplicatively closed lists of small multipliers. Any divisor of a
-successor inside a fixed source belongs to that source, which bounds the
-entire coefficient by a finite list of allowable smooth numbers. -/
+
 namespace OMA.Weight257QuotaForest
 open Finset Weight257Strong Weight257FastRows
 
@@ -1035,8 +1017,7 @@ theorem on_y {a e i j i' j' X Y} (s : Sources a e i j i' j' X Y) {lo hi : ℚ}
       (Nat.pow_le_pow_right (by decide) he)) s.right (scales s).2 sl sh
 end OMA.Weight257QuotaForest
 
-/- One disjoint branch of the finite 257-support certificate.
-All tables are checked by the Lean kernel. -/
+
 open Finset OMA.Weight257Strong OMA.Weight257QuotaForest
 namespace OMA.Weight257QuotaRow320
 
@@ -1289,8 +1270,7 @@ theorem reject {P : Finset ℕ} (h : H P) : False := by
   exact (not_lt_of_ge (h.lower.trans final)) (by decide +kernel)
 end OMA.Weight257QuotaRow320
 
-/- One disjoint branch of the finite 257-support certificate.
-All tables are checked by the Lean kernel. -/
+
 open Finset OMA.Weight257Strong OMA.Weight257QuotaForest
 namespace OMA.Weight257QuotaRow364
 
@@ -1484,7 +1464,7 @@ private theorem attach {s c h t : ℕ} {U B : Finset ℕ} (cp : 0< c) (dis : Dis
     _ = (t*c*(∏p∈U,p))*(∏p∈B,p) := by rw [balance]
     _ = _ := by ring
 
-/- The eight possible allocations put complete prime chains on the two sides. -/
+
 theorem restore_exact {j e a : ℕ} {U V : Finset ℕ} {w : ℕ×ℕ}
     (wm : w∈blocks) (uv : Disjoint U V) (off991 : 991∉U∪V) (off1783 : 1783∉U∪V)
     (pr : ∀p∈U∪V,607≤ p ∧ p.Prime)
@@ -1676,7 +1656,7 @@ section
 namespace OMA.Weight257.SmallExclusions991
 open Finset OMA.Weight257SmallCases
 
-/- The 320 and 364 allocations both overfill one of the two finite prime forests. -/
+
 theorem no_fixed_320_364 {j e a : ℕ} {U V : Finset ℕ} {w : ℕ×ℕ}
     (da : (257^j:ℕ).log2 ≤ a) (je : j ≤ e) (wm : w∈blocks)
     (uv : Disjoint U V) (off607 : 607∉U∪V) (off991 : 991∉U∪V) (off1783 : 1783∉U∪V)
@@ -1919,7 +1899,7 @@ theorem first_shape {X S O : Finset ℕ} {p : ℕ} (r : Rules X) (odd : ∀p∈X
     _ = ∏c∈J,c^(n.factorization c) := full
     _ = _ := by dsimp only [J]; rw [prod_insert a2,prod_insert az,reduced,mul_assoc]
 
-/- Subset products up to the supplied bound, pruned before multiplication. -/
+
 set_option maxRecDepth 10000 in
 def products : List ℕ → ℕ → List ℕ
  | [],_ => [1]
@@ -2191,7 +2171,7 @@ end
 
 section
 
-/- # Separation of the admissible allocations in the fixed 991 residual equations -/
+
 
 open scoped BigOperators
 
@@ -2220,8 +2200,7 @@ private theorem numerator_lt {b c t : ℕ} {X : Finset ℕ} (hc : 0<c)
     _ = _ := h
   exact Nat.lt_of_mul_lt_mul_right strict
 
-/- The two raw equations put the same phase strictly between the endpoints of a narrow
-interval allocated to w. Its common relative width is 33572107/33554432. -/
+
 theorem of_balances {j e a : ℕ} {U V : Finset ℕ} {w : ℕ×ℕ}
     (da : (257^j : ℕ).log2 ≤ a) (je : j≤e) (wm : w∈blocks)
     (up : ∀p∈U,0<p) (vp : ∀p∈V,0<p)
@@ -2272,7 +2251,7 @@ end
 
 section
 
-/- # Dyadic normalization of the index increases -/
+
 
 namespace OMA.Weight257.Allocations991
 
@@ -2313,7 +2292,7 @@ end
 
 section
 
-/- # Exact dyadic windows through 2000 for the 991 allocation -/
+
 
 namespace OMA.Weight257.Allocations991
 
@@ -2435,7 +2414,7 @@ end
 
 section
 
-/- Mass intervals for arbitrary occupied subsets of the 991 residual record. -/
+
 namespace OMA.Weight257.Seed991
 open Finset
 
@@ -2481,9 +2460,7 @@ private theorem partial_strict {b c t : ℕ} {U S : Finset ℕ}
       linarith)
   exact (mul_le_mul_of_nonneg_right mono (mul_nonneg bc.le cc.le)).trans_lt whole
 
-/- The mass of every occupied binary subset lies strictly below the common
-relative phase. The mass of every occupied companion subset times that same
-phase lies strictly below the total width. -/
+
 theorem subset_bounds {j e a : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
     (da : (257^j:ℕ).log2≤ a) (je : j≤ e) (wm : w∈blocks)
     (up : ∀p∈U,0< p) (vp : ∀p∈V,0< p)
@@ -2532,13 +2509,14 @@ theorem subset_bounds {j e a : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
     norm_num at final
     linarith only [final]
 
+
 end OMA.Weight257.Seed991
 
 end
 
 section
 
-/- Ownership of the 991 supplier, and uniqueness of its accompanying large roots. -/
+
 namespace OMA.Weight257.Seed991
 open Finset
 
@@ -2558,7 +2536,7 @@ private theorem supplier {b i j t : ℕ} {S : Finset ℕ}
   · obtain ⟨p,hp,edge⟩ := prime.prime.exists_mem_finset_dvd ordinary
     exact (off (((Nat.prime_dvd_prime_iff_eq prime (pr p hp)).mp edge) ▸ hp)).elim
 
-/- If 7927 occurs, its source is exactly the block carrying the single 991. -/
+
 theorem owner7927 {j e a : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
     (wm : w∈blocks) (pr : ∀p∈U∪V,p.Prime) (off : 991∉U∪V)
     (binary : (2^a+1)*2^w.1*(∏p∈U,(p+1))=2^(a-(257^j:ℕ).log2)*257^j*w.2*(∏p∈U,p))
@@ -2579,9 +2557,10 @@ end
 
 section
 
-/- Complete finite placement criteria for the mandatory 991-branch seeds. -/
+
 namespace OMA.Weight257.Seed991
 open Finset
+
 
 end OMA.Weight257.Seed991
 
@@ -2589,9 +2568,7 @@ end
 
 section
 
-/- Complete placements of 4111, 7927, and 8191 through dyadic index 2000.
-The three entries of a placement stand for the three primes in that order.
-Zero means absent, one means present in U and two means present in V. -/
+
 namespace OMA.Weight257.Seed991
 open Finset
 
@@ -2663,8 +2640,7 @@ theorem placed_from_window {j : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
       show 8191∈seeds by decide,true_and]
   simpa only [pL] using all
 
-/- Literal 991 branch through 2000, combining its independently enumerated
-dyadic windows and the two source masses. -/
+
 theorem raw_placements2000 {j e a : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
     (jl : 320≤ j) (jh : j≤2000) (da : (257^j:ℕ).log2≤ a) (je : j≤ e)
     (wm : w∈blocks) (dis : Disjoint U V) (off : 991∉U∪V)
@@ -2687,7 +2663,7 @@ end
 
 section
 
-/- The 569 window forces at least one secondary prime into the odd source. -/
+
 namespace OMA.Weight257.Seed991
 
 theorem secondary569 {U V : Finset ℕ} (_dis : Disjoint U V)
@@ -2707,14 +2683,13 @@ end
 
 section
 
-/- A common raw source adapter for the four 607 indices above 1000. The restored
-fixed factors control the initial spent children. The single-source estimate is
-the argument from OMA.Weight257Raw577, applied to either dyadic or odd source. -/
+
 namespace OMA.Weight257Finite991
 open Finset
 open OMA.Weight257Strong (A)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts)
 open OMA.Weight257Window (Model Known mass)
+
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 900000 in
@@ -2846,10 +2821,7 @@ end
 
 section
 
-/- At 257-weight 569 the companion source cannot contain either 7927 or 8191
-with the ordinary block {3,5,19,31,991}. The two exhaustive source trees have
-109 and 1089 states. They use the uniform source mass and candidate tests from
-the public Weight257Window checker. -/
+
 namespace OMA.Weight257Check569
 open Finset Weight257Window
 
@@ -2872,6 +2844,7 @@ private theorem sound_interval {Y : Finset ℕ} (model : Model Y need target) :
   have lb : floorMass ≤ need := by decide +kernel
   have ub : target ≤ ceilMass := by decide +kernel
   exact ⟨model.rules,model.odd,lb.trans model.low,fun S hs => (model.high S hs).trans_le ub⟩
+
 
 namespace Seed7927
 
@@ -3870,8 +3843,7 @@ private theorem funded {Y S O : Finset ℕ} (model : Model Y need target) (sub :
       (model.odd c cy) (fun e => model.rules.outside (e ▸ cy)) dvd edge
     exact ((mem_sdiff.mp hp).2 (eq ▸ hq)).elim
 
-/- Either companion seed rules out 257-weight 569; each fixed child already used
-by one of the supplied rows is covered by source uniqueness. -/
+
 theorem reject {Y : Finset ℕ} (model : Model Y need target)
     (base : ({991,31,19,5,3}:Finset ℕ)⊆Y)
     (after : ∀p∈Y\{991,31,19,5,3},608≤p) (seed : 7927∈Y ∨ 8191∈Y) : False := by
@@ -3889,8 +3861,7 @@ end
 
 section
 
-/- The 569 companion certificate contradicts the literal H4 balance as soon as
-one of the two ordinary residual seeds 7927 or 8191 lies in V. -/
+
 namespace OMA.Weight257Check569
 open Finset
 
@@ -3912,8 +3883,7 @@ theorem raw {e : ℕ} {V : Finset ℕ} (je : 569≤e)
   intro Y inc model state after
   exact reject model state.sub after (seed.imp (fun h => inc h) (fun h => inc h))
 
-/- The disjoint-set positivity and companion equation from the 991 branch
-specialized to the record (11,1783). -/
+
 set_option maxRecDepth 16000 in
 theorem original {j e : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
     (j569 : j=569) (record : w=(11,1783)) (je : j≤e)
@@ -3935,8 +3905,7 @@ end
 
 section
 
-/- The original 991 branch cannot have index 569. The dyadic bands give the
-record, and the placement theorem puts one of the two necessary seeds in V. -/
+
 namespace OMA.Weight257Check569
 open Finset OMA.Weight257.Allocations991
 open OMA.Weight257.Seed991 (raw_placements2000 secondary569)
@@ -3969,7 +3938,7 @@ end
 namespace OMA.Weight257.Low991
 open Finset OMA.Weight257.Allocations991
 
-/-- Eight allocations remain in the 991 residual equations between indices 320 and 2000. -/
+
 theorem eight_possible {j e a : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
     (lower : 320≤j) (upper : j≤2000)
     (_h8 : a%16=8) (da : (257^j:ℕ).log2≤a) (_ha : 488≤a)
@@ -3999,6 +3968,7 @@ theorem eight_possible {j e a : ℕ} {w : ℕ×ℕ} {U V : Finset ℕ}
 end OMA.Weight257.Low991
 
 namespace OMA.Weight257.Low991
+
 
 end OMA.Weight257.Low991
 
