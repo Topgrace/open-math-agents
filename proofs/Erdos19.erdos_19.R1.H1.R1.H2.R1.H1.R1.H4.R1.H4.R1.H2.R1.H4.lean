@@ -359,6 +359,7 @@ end E19Cert
 
 namespace E19Catalog
 
+/-- A reached relabeling of all large lines, with coloured states, colours the family. -/
 theorem color_of_reached {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n)))
     (colored : ∀ i, ∃ c : Finset (Fin n) → Fin n, ∀ A B,
       eligible (states i) A → eligible (states i) B → A ≠ B →
@@ -631,6 +632,8 @@ theorem state_card {n : ℕ} {row : Row} (nd : row.blocks.Nodup)
   simp only [Finset.mem_coe, List.mem_toFinset] at ha hb
   rw [← E19Mask.encode_decode (bound a ha), ← E19Mask.encode_decode (bound b hb)]
   exact congrArg E19Mask.encode h
+
+/- Packed certificate rows: a row is one natural number (see the generator notes). -/
 
 def takeN (w : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []

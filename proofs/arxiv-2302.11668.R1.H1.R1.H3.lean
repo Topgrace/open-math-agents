@@ -482,6 +482,7 @@ instance (n mask : Nat) : DecidableRel (graph n mask).Adj :=
 
 def absent (n no : Nat) (a b : Fin n) : Bool := no.testBit (slot n a.val b.val)
 
+/-- Upper bound graph with every still possible edge. -/
 def upperGraph (n no : Nat) : SimpleGraph (Fin n) where
   Adj a b := a ≠ b ∧ absent n no a b = false
   symm := ⟨fun a b h => ⟨h.1.symm, by simpa [absent, slot_comm] using h.2⟩⟩
@@ -4534,6 +4535,7 @@ lemma event_mono {P Q : α → Prop} (h : ∀ x, P x → Q x) : event P ≤ even
 lemma event_congr {P Q : α → Prop} (h : ∀ x, P x ↔ Q x) : event P = event Q :=
   le_antisymm (event_mono fun x => (h x).mp) (event_mono fun x => (h x).mpr)
 
+/-- Push forward uniform weights on a finite sample space. -/
 def sampleWeights {V : Type} [DecidableEq V] (choose : α → Finset V) (S : Finset V) : ℝ :=
   event (fun a => choose a = S)
 
