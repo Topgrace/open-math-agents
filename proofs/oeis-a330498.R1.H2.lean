@@ -1684,6 +1684,9 @@ lemma co_map (n N : ℕ) : ((coeff n (OMA.S_oeis_a330498.L ^ N) : ℚ) : ℝ) = 
 
 end RLF
 
+-- Step oeis-a330498.R1.H2 (reduction by @minimumnz). The normalization is RLO.one of the parent proof above;
+-- the variation bound splits at floor(delta*n)+1 and reuses RLB.B1/B3/B4/B5 and the summation estimates
+-- of RLC.core from the parent.
 namespace OMA.A330498H2
 
 open Finset Filter Topology

@@ -78,6 +78,9 @@ theorem dist_sq_coords (a b : Plane) :
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
   simp [Real.dist_eq]
 
+/- Coordinate specification of a hull pin: the chosen support line is horizontal.
+At any subdiameter radius there are at most two diameter endpoints in its fiber. -/
+
 end Erdos132.DiameterArc
 end
 
@@ -86,6 +89,9 @@ section
 namespace Erdos132.DiameterArc
 open Finset
 open scoped Classical
+
+/- Invariant form of the incidence bound. The supporting line at the pin may be
+sent to the horizontal axis by any Euclidean isometry. -/
 
 end Erdos132.DiameterArc
 end
@@ -1751,6 +1757,8 @@ theorem certificate_000011_2222 (x y : ℝ) (hm : x^2-4*x+1=0)
   simp only [fourCodeF,fourCodeG,residual,ipCode] at hf hg
   linear_combination (((7 : ℝ) / 3) + ((-2 : ℝ) / 3) * x^1) * hf + (((-7 : ℝ) / 3) + ((2 : ℝ) / 3) * x^1) * hg - (((-1 : ℝ) / 1) + ((2 : ℝ) / 3) * x^1) * hm
 
+/- Complete code restrictions, obtained by the 81 polynomial certificates. -/
+
 end Erdos132.Seven
 end
 
@@ -2410,6 +2418,8 @@ theorem certificate_001111_2222 (x y : ℝ) (hm : x^2-4*x+1=0)
   simp only [fourCodeF,fourCodeG,residual,ipCode] at hf hg
   linear_combination (((4 : ℝ) / 1) + ((-1 : ℝ) / 1) * x^1) * hf + (((-4 : ℝ) / 1) + ((1 : ℝ) / 1) * x^1) * hg - (((-1 : ℝ) / 1)) * hm
 
+/- Complete code restrictions, obtained by the 81 polynomial certificates. -/
+
 end Erdos132.Seven
 end
 
@@ -3060,6 +3070,8 @@ theorem certificate_001101_2222 (x y : ℝ) (hm : x^2-3*x+1=0)
     (((-1 : ℝ) / 5) + ((1 : ℝ) / 1) * y^1 + ((-1 : ℝ) / 5) * x^1) = 0 := by
   simp only [fourCodeF,fourCodeG,residual,ipCode] at hf hg
   linear_combination (((-4 : ℝ) / 5) + ((1 : ℝ) / 5) * x^1) * hg - (((-3 : ℝ) / 5) + ((-1 : ℝ) / 1) * y^1 + ((1 : ℝ) / 5) * x^1 + ((1 : ℝ) / 5) * x^1 * y^1) * hm
+
+/- Complete code restrictions, obtained by the 81 polynomial certificates. -/
 
 end Erdos132.Seven
 end
@@ -5813,6 +5825,9 @@ theorem centered_triple_bound (A E : Finset Plane) (o u v w : Plane) {a y : ℝ}
     · apply no_side; rw [how,div_self ha.ne']; norm_num
     · exact no_side (ext_sites z he).1
 
+/- The bounded triangle side is realized, so it belongs to the upstream
+rare-distance finset whenever the ambient set has at least six sites. -/
+
 end Erdos132.Seven
 end
 
@@ -5900,6 +5915,11 @@ def rhombusX (i : Fin 6) : ℤ := ![-2,-1,-1,3,3,4] i
 def rhombusY (i : Fin 6) : ℤ := ![0,-3,3,-3,3,0] i
 def rhombusNumerator (i j : Fin 6) : ℤ :=
   3*(rhombusX i-rhombusX j)^2+(rhombusY i-rhombusY j)^2
+
+/- Three different extension codes with no edge exceeding squared diameter
+four have exactly five length-three edges outside the anchors. The anchors
+themselves contribute one further edge. Pure finite kernel reduction. -/
+
 end Erdos132.Seven
 end
 

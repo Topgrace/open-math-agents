@@ -2095,9 +2095,11 @@ section
 open scoped BigOperators PowerSeries
 open CompanionPartitionFormula
 namespace DrewPartition
+
 end DrewPartition
 
 namespace DrewPartition
+
 end DrewPartition
 
 end
@@ -3201,6 +3203,7 @@ namespace PartitionBridge
 open Finset CornerResidues
 
 variable {R : Type*} [CommRing R] [Algebra ℚ R]
+
 end PartitionBridge
 end
 
@@ -3313,6 +3316,7 @@ namespace PartitionLog
 open Finset PowerSeries
 
 private noncomputable def E : PowerSeries ℚ := exp ℚ - 1
+
 end PartitionLog
 end
 
@@ -3641,6 +3645,7 @@ end PartitionLog
 
 namespace PartitionBridge
 open Finset CornerResidues PartitionLog
+
 end PartitionBridge
 end
 
@@ -3767,12 +3772,14 @@ end PartitionQuadrature
 
 namespace PartitionBridge
 open CornerResidues PartitionQuadrature
+
 end PartitionBridge
 end
 
 section
 namespace PartitionQuadrature
 open Finset CornerResidues
+
 noncomputable def sampled {R : Type*} [CommRing R] (D : ℕ) (c u v t : R) : R :=
   ((PowerSeries.trunc (D+1) (GrowthFactors.cell c u v : PowerSeries R))).eval t
 
@@ -3796,6 +3803,7 @@ end PartitionQuadrature
 
 namespace PartitionBridge
 open PartitionQuadrature CornerResidues
+
 end PartitionBridge
 end
 

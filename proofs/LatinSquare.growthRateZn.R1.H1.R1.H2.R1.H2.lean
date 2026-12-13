@@ -639,6 +639,7 @@ private theorem fixed_support (s : Finset (Fin n)) :
   rw [e.sum_comp (fun r => ‖coeff r.val‖^2)] at hr
   exact (Finset.sum_coe_sort T (fun r => ‖coeff r‖^2)).symm.trans hr
 
+/-- Double-count a frequency of support size `k` once for each containing `j`-set. -/
 theorem hcount (n : ℕ) [NeZero n] (j : ℕ) (hj : j ≤ n) :
     ∑ k ∈ range (j + 1), ((n - k).choose (j - k) : ℝ) * Q n k =
       (n : ℝ) ^ j / j.factorial := by
@@ -1516,4 +1517,7 @@ end
 
 -- Sparse support-counting identity: Eberhard–Manners–Mrazović, §5.
 -- uses note #477253
+
+-- Step LatinSquare.growthRateZn.R1.H1.R1.H2.R1.H2 (reduction by @peters): the parent proof above proves exactly this hypothesis as MediumActual.main
+-- (its argument for H2 of its own copy of this reduction's main, renamed OMA.ParentCopyLSQ here).
 theorem OMA.solution : OMA.R_LatinSquare_growthRateZn_R1_H1_R1_H2_R1.H2 := MediumActual.main
