@@ -240,6 +240,7 @@ theorem finite_range_convolution_periodic {M : Type*} [AddCommGroup M]
   intro j
   exact sub_eq_zero.mp (hall j j le_rfl (by omega))
 
+
 end Weak42Hour5
 namespace Weak42Hour2
 
@@ -337,6 +338,7 @@ theorem no_ternary_factor (j : ℕ) : ¬cyclotomic (3^(j+1)) ℤ ∣ poly sites 
       omega
     exact (not_lt_of_ge (Int.le_of_dvd hpositive hd)) hlarge
 
+
 def mask : Finset ℕ := sites.toFinset
 
 theorem mask_card : mask.card = 60 := by decide
@@ -378,6 +380,7 @@ theorem no_integer_tiler (T : Set ℤ) :
       exact Finset.mem_image.mpr ⟨b,hb,rfl⟩
     have h := hu (j - b) ⟨hbt,hmem⟩
     omega
+
 
 theorem no_nat_rows (u : ℤ → ℕ) :
     ¬ ∀ n : ℤ, ∑ a ∈ mask.image Int.ofNat, u (n-a) = 1 := by
@@ -498,6 +501,7 @@ weight claimed in the finite certificate, with every integer row equal to one. -
 theorem integer_weak : (∀ x, 0 ≤ weight x) ∧ weight 0 = 1 ∧
     ∀ x, (∑ a ∈ integerMask, weight (x-a)) = 1 :=
   Weak42Ten.Transfer.integer_weak cells num anchor integer_numerators
+
 
 end Weak42Ten.Direct
 
@@ -633,6 +637,8 @@ theorem atomicMeasure_locallyFinite (w : ℤ → ℝ≥0) :
       · exact hn (Int.cast_le.1 (le_of_lt (lt_trans hmem.2 hb)))
     simp [Measure.smul_apply, hn']
 
+
+
 theorem integral_atomicMeasure (omega : Set ℝ) (omega_measurable : MeasurableSet omega) (w : ℤ → ℝ≥0) (x : ℝ) :
     ∫ t, omega.indicator (fun _ ↦ (1 : ℝ)) (x - t) ∂atomicMeasure w =
       ENNReal.toReal (∑' n : ℤ, (w n : ℝ≥0∞) *
@@ -648,6 +654,8 @@ theorem integral_atomicMeasure (omega : Set ℝ) (omega_measurable : MeasurableS
       by_cases ht : x - t ∈ omega <;> simp [Set.indicator, ht]
   · exact ((measurable_const.indicator omega_measurable).comp
       (measurable_const.sub measurable_id)).aestronglyMeasurable
+
+
 
 theorem mem_cell_sub_iff (cells : Finset ℤ) {x : ℝ} {j n : ℤ}
     (hx : x ∈ Ioo (j : ℝ) (j+1 : ℤ)) :
@@ -697,6 +705,8 @@ theorem integral_atomicMeasure_eq_sum (cells : Finset ℤ) (w : ℤ → ℝ≥0)
   rw [hsum]
   change ((↑(∑ a ∈ cells, w (j - a) : ℝ≥0) : ℝ≥0∞).toReal) = _
   rw [ENNReal.coe_toReal]
+
+
 
 theorem exists_measure (cells : Finset ℤ) (w : ℤ → ℝ) (hn : ∀ n, 0 ≤ w n)
     (anchor : w 0 = 1) (rows : ∀ j, ∑ a ∈ cells, w (j-a) = 1) :
@@ -782,6 +792,7 @@ private theorem integral_cell_sum (A : Finset ℤ) (ν : Measure ℝ) [IsLocally
   · intro a _
     apply (integrable_indicator_iff measurableSet_Ioo).mpr
     exact integrableOn_const measure_Ioo_lt_top.ne
+
 
 private theorem mass_zero_or_ge_one (T : Set ℝ) (ν : Measure ℝ)
     (hν : ν = Measure.sum (fun t : T => Measure.dirac (t:ℝ)))

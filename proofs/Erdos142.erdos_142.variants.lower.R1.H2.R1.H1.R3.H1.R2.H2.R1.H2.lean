@@ -86,6 +86,7 @@ lemma fourier_sq_le_sq_card (q : ℕ) [NeZero q] (g : ZMod q → ℝ) (hg : ∀ 
       _ = (q : ℝ) := by simp [ZMod.card]
   nlinarith [norm_nonneg (∑ x : ZMod q, (g x : ℂ) * eChar q (x * r))]
 
+/-- Gowers (1998) Cauchy-Schwarz additive-quadruple energy of the derivative spectrum `ξ`. -/
 lemma u3_additive_energy (q : ℕ) [NeZero q] (g : ZMod q → ℝ) (ξ : ZMod q → ZMod q) {η : ℝ}
     (hg : ∀ x, |g x| ≤ 1) (hη : 0 ≤ η)
     (hS : (q : ℝ) ^ 3 * η ≤
@@ -468,6 +469,7 @@ lemma u3_additive_energy (q : ℕ) [NeZero q] (g : ZMod q → ℝ) (ξ : ZMod q 
   exact le_of_mul_le_mul_left hmul (pow_pos hqpos 9)
 
 end GowersEngine
+
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R1_H1_R3_H1_R2_H2_R1.H2 := by
   intro q _ f ξ η hf hη hS
