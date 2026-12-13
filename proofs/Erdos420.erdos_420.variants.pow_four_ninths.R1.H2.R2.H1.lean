@@ -112,6 +112,7 @@ theorem log_le_normalizer (z : ℕ) : Real.log ((z:ℝ)+1) ≤ normalizer z := b
   apply le_trans _ (harmonic_le_normalizer z)
   simpa using log_add_one_le_harmonic z
 
+
 open ArithmeticFunction
 open scoped ArithmeticFunction.Moebius ArithmeticFunction.zeta
 
@@ -326,6 +327,7 @@ theorem weight_abs_le_one {z d : ℕ} (hz : 1 ≤ z) (hd : d ∈ level z) :
   rw [weight,alpha, ← sum_filter, abs_div, abs_mul, abs_mul, hm, one_mul,
     abs_of_nonneg (Nat.cast_nonneg _), abs_of_pos gp, abs_of_nonneg nonneg, div_le_one gp, mul_sum]
   simpa only [div_eq_mul_inv] using divisor_budget z d
+
 
 theorem main_term_bound {z : ℕ} (hz : 1 ≤ z) :
     (∑ d ∈ level z, ∑ e ∈ level z, weight z d*weight z e/(Nat.lcm d e : ℝ)) ≤
@@ -625,6 +627,9 @@ theorem short_interval_block (n h z : ℕ) (u v : ℝ) (hz : 1 ≤ z) (hzu : (z:
       rw [div_eq_mul_inv]
       exact add_le_add (add_le_add mainB constant) le_rfl
 
+
+
+
 private lemma decreasing_power_sum (N : ℕ) (hN : 1 ≤ N) (e : ℝ) (he : e ≤ 0) (hne : e ≠ -1) :
     (∑ n ∈ Icc 1 N, (n:ℝ)^e) ≤ 1 + ((N:ℝ)^(e+1)-1)/(e+1) := by
   have NR : (1:ℝ) ≤ N := by exact_mod_cast hN
@@ -767,6 +772,7 @@ theorem lcm_fractional_moment {z : ℕ} (hz : 1 ≤ z) (s : ℝ) (hs0 : 0 ≤ s)
     _ = C*(∑ g ∈ Icc 1 z, (g:ℝ)^(s-2)) := (mul_sum ..).symm
     _ ≤ C*(1+1/r) := mul_le_mul_of_nonneg_left tail Cp
     _ = _ := by dsimp [C,r]; ring
+
 
 /-- The endpoint s=1 has at most three harmonic factors. -/
 theorem reciprocal_lcm_sum (z : ℕ) :
@@ -1870,6 +1876,7 @@ theorem first_difference_bound (f : ℕ → ℝ) (N : ℕ) (k : ℤ) {δ : ℝ} 
     dsimp [a]
     linarith [inc j hj]
 
+
 /-- For small frequencies the reciprocal phase stays in a single
 nonresonant strip. This yields the inverse-frequency term directly. -/
 theorem reciprocal_low_frequency {B Y : ℝ} (N : ℕ) (hB : 0 < B) (hY : 0 < Y)
@@ -2187,6 +2194,7 @@ theorem resonant_card {Y η : ℝ} {M : ℕ} (hY : 0 < Y) (hM : 1 ≤ M)
       have := step_pos hY M
       positivity)
 
+
 /-- Sum on an interval, given cancellation on every smaller interval in a
 single safe cell of the increment. The cells left after removing near-integer
 gaps are intervals because the gaps decrease. -/
@@ -2342,6 +2350,7 @@ theorem reciprocal_block {Y η : ℝ} {M a b : ℕ} (hY : 0 < Y) (hM : 1 ≤ M)
   have h := first_difference_bound f (d-c) (-k-1) hη safe inc
   rw [← Ico_add_one_right_eq_Icc,Finset.sum_Ico_eq_sum_range,show d+1-c = d-c+1 by omega]
   simpa only [f, Nat.add_comm] using h
+
 
 /-- The classical square-root exponent-pair bound for every reciprocal
 phase, with an explicit absolute constant on a factor-three interval. -/
@@ -2825,6 +2834,7 @@ theorem eventual_errors_wide (a b C ε : ℝ) (ha : 1/2 ≤ a) (hb : b ≤ 50009
        _ = (3*C*η)*window n := by ring
        _ ≤ _ := mul_le_mul_of_nonneg_right cap hwindow
 
+
 theorem floor_sieve_main (n : ℕ) (hn : 2 ≤ n) (a b : ℝ) (hab : a ≤ b) :
     log ((n:ℝ)^b/(n:ℝ)^a) / log ((⌊(n:ℝ)^gamma⌋₊ : ℝ)+1) ≤ (b-a)/gamma := by
   have nr : 1 < (n:ℝ) := by exact_mod_cast (show 1 < n by omega)
@@ -2839,6 +2849,7 @@ theorem floor_sieve_main (n : ℕ) (hn : 2 ≤ n) (a b : ℝ) (hab : a ≤ b) :
   rw [log_div (Real.rpow_pos_of_pos np _).ne' (Real.rpow_pos_of_pos np _).ne',
       Real.log_rpow np,Real.log_rpow np,div_le_div_iff₀ pos gp]
   nlinarith [mul_le_mul_of_nonneg_left logfloor (sub_nonneg.mpr hab)]
+
 
 theorem allowance_margin_wide (w : ℝ) (hw : w ≤ 1/250) :
     w/gamma + 1/4000000 ≤ 12*w + 1/1000000 := by
@@ -2866,6 +2877,7 @@ three power savings, including the dyadic count and the rounded sieve level. -/
 noncomputable section
 open Real
 namespace ReciprocalBandEnvelope
+
 
 /-- The floor in the sieve level is nonzero and its square stays within the band. -/
 theorem sieve_level_le (n : ℕ) (hn : 2≤n) (a : ℝ) (ha : (1:ℝ)/2 ≤ a) :
@@ -3008,6 +3020,8 @@ def allowance (j : ℕ) : ℚ :=
 set_option maxRecDepth 4000 in
 theorem budget : (4/9 : ℚ) + ∑ j ∈ range 48, edge (j+1)*allowance j < 2499/2500 := by
   decide +kernel
+
+
 
 end PrimeBlockMesh
 end
@@ -3584,6 +3598,8 @@ theorem differencing_triangle (f : ℕ → ℂ) (N H : ℕ) :
   rw [avg, norm_mul, mul_pow, energy] at bound
   simpa [M, Complex.norm_natCast] using bound
 
+
+
 def character (x : ℝ) : ℂ := Complex.exp (((2*Real.pi*x : ℝ):ℂ)*Complex.I)
 
 private theorem character_diff (x y : ℝ) :
@@ -3594,6 +3610,7 @@ private theorem character_diff (x y : ℝ) :
   rw [map_mul, Complex.conj_ofReal, Complex.conj_I]
   push_cast
   ring
+
 
 private theorem triangular_number (H : ℕ) :
     2*(∑ j ∈ range H, (j:ℝ)) = (H:ℝ)*((H:ℝ)-1) := by
@@ -3637,6 +3654,7 @@ theorem uniform_differencing (p : ℕ → ℝ) (N H : ℕ) (hH : 1 ≤ H) (E : �
     _ ≤ ((N+H-1:ℕ):ℝ)*((H:ℝ)*N + ((H:ℝ)*((H:ℝ)-1)*E)) := by
       exact mul_le_mul_of_nonneg_left (add_le_add le_rfl tri') (Nat.cast_nonneg _)
     _ = _ := by ring
+
 
 end FactorialDifferencing
 end
@@ -3929,6 +3947,8 @@ theorem diffPow_antitoneOn (hs : List ℝ) (p : ℕ) (nonneg : ∀ h ∈ hs, 0 �
   rw [show x+(y-x)=y by ring] at val
   exact sub_nonneg.mp val
 
+
+
 end FactorialReciprocal
 end
 end
@@ -4046,6 +4066,7 @@ lemma resonant_card {η : ℝ}
     _ ≤ _ := mul_le_mul_of_nonneg_right (centers_card P hη) (by
       have := P.step_pos
       positivity)
+
 
 /-- Sum on an interval, given cancellation on every smaller interval in a
 single safe cell of the increment. The cells left after removing near-integer
@@ -4626,6 +4647,7 @@ theorem first_A {M X K S : ℝ} {N : ℕ} (hM : 1 ≤ M) (hX : 0 < X)
   have add := mul_nonneg kp.le invpos.le
   nlinarith only [main,add]
 
+
 /-- A shifted square-root bound yields the exponent pair (1/6,2/3)
 on the original finite exponential sum. -/
 theorem first_A_character (p : ℕ → ℝ) (N : ℕ) {M X K : ℝ}
@@ -4808,6 +4830,7 @@ theorem reciprocal_first_A {B Y : ℝ} (N : ℕ) (hB : 1 ≤ B) (hY : 0 < Y)
   norm_num [diffPow,effectiveSlope,firstAWeight,div_eq_mul_inv] at h ⊢
   exact h
 
+
 end FactorialReciprocal
 end
 end
@@ -4897,6 +4920,7 @@ theorem reciprocal_second_A {B Y : ℝ} (N : ℕ) (hB : 1 ≤ B) (hY : 0 < Y)
   rw [inv] at result
   norm_num only [show (8:ℝ)*10000000=80000000 by norm_num] at result
   simpa only [p,X,character_eq_wave] using result
+
 
 end FactorialReciprocal
 end
@@ -5294,6 +5318,7 @@ namespace FactorialFullBands
 theorem all_bands : OMA.R_Erdos420_erdos_420_variants_pow_four_ninths_R1_H2_R2.H1 :=
   of_lower_thirty_one (FactorialLowerBands.lower_thirty_one
     FactorialLowerBands.lower_band_bound FactorialLowerBands.middle_band_bound)
+
 
 end FactorialFullBands
 end

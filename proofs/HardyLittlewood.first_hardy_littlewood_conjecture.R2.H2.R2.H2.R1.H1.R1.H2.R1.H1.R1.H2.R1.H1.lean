@@ -4,6 +4,7 @@ import Mathlib
 -- Problem: HardyLittlewood.first_hardy_littlewood_conjecture.R2.H2.R2.H2.R1.H1.R1.H2.R1.H1.R1.H2.R1.H1
 -- Credit: @inhuszar
 
+
 /- Quantitative PNT in arithmetic progressions kit for fixed modulus.
    Reuses Apache-2.0 verified excerpts from:
    - proofs/Erdos1100.erdos_1100.variants.normal_order.R1.H1.lean (classical zero-free region and quantitative PNT)
@@ -7741,6 +7742,7 @@ end BVShort
 
 end
 
+
 section
 
 open Complex Set Filter DirichletCharacter
@@ -7894,6 +7896,7 @@ lemma endpoint {n q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hn : 1 �
 end BVRect
 end
 end BVDirichletPerron
+
 
 namespace HLQuantPNT
 
@@ -8562,6 +8565,7 @@ theorem quantitative_psiAP (W : ℕ) (hW : 0 < W) (a : ZMod W) (ha : IsUnit a) :
         (le_div_iff₀' hphi_pos).mpr htot_bd
     _ = (C0 + Ksum + 1) / (W.totient : ℝ) * (N : ℝ) / (Real.log (N : ℝ)) ^ 5 := by ring
 
+
 lemma card_Ioc_filter_zmod_sub_le (W N : ℕ) (hW : 0 < W) (r : ZMod W) :
     |(((Finset.Ioc 0 N).filter (fun n : ℕ => (n : ZMod W) = r)).card : ℝ) -
       (N : ℝ) / (W : ℝ)| ≤ 1 := by
@@ -8955,6 +8959,8 @@ theorem sum_f2_bound (W c : ℕ) (hW : 0 < W) (r : ZMod W) (hunit : IsUnit (r + 
     _ = (Cap + 2) * (N : ℝ) / (Real.log (N : ℝ)) ^ 5 := by ring
 
 end HLQuantPNT
+
+
 
 namespace HLTypeIbZero
 

@@ -21,6 +21,7 @@ formal-conjectures commit, and the last section, which connects the result to th
 No new mathematics is claimed. Ported by @DavidZag with Claude.
 -/
 
+
 -- ===== source module MaxModulusPoints.Challenge =====
 
 section
@@ -32,6 +33,7 @@ The two questions of Erdős concern the count of exact maximum-modulus points
 of one fixed non-monomial entire function as the circle radius tends to infinity.
 -/
 
+
 namespace MaxModulusPoints
 
 /-- An entire function is complex differentiable at every point. -/
@@ -41,6 +43,7 @@ def Entire (f : ℂ → ℂ) : Prop := Differentiable ℂ f
 def IsMonomial (f : ℂ → ℂ) : Prop :=
   ∃ (c : ℂ) (n : ℕ), f = fun z => c * z ^ n
 
+/-- The exact maximum points, defined directly by comparison of function values. -/
 def maximumPoints (f : ℂ → ℂ) (r : ℝ) : Set ℂ :=
   {z | ‖z‖ = r ∧ ∀ w : ℂ, ‖w‖ = r → ‖f w‖ ≤ ‖f z‖}
 
@@ -48,10 +51,12 @@ def maximumPoints (f : ℂ → ℂ) (r : ℝ) : Set ℂ :=
 noncomputable def ν (f : ℂ → ℂ) (r : ℝ) : ℕ∞ :=
   (maximumPoints f r).encard
 
+/-- One finite bound holds along a cofinal set of positive radii. -/
 def CofinallyBoundedCounts (f : ℂ → ℂ) : Prop :=
   ∃ B : ℕ, ∀ R : ℝ, ∃ r : ℝ, 0 < r ∧ R < r ∧ ν f r ≤ (B : ℕ∞)
 
 end MaxModulusPoints
+
 
 end
 
@@ -66,6 +71,7 @@ Block n represents the block numbered n + 1 in Pardo-Simón–Sixsmith, §4.
 Every reciprocal below is real division with a strictly positive denominator.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.Blueprint
@@ -75,82 +81,6 @@ open scoped Topology
 
 /-- The fixed target of the logarithmic conformal models, equation (2.1). -/
 def target : Set ℂ := {z | -14 * max 0 (Real.log |z.im|) < z.re}
-
-structure ConformalEquivalence (U W : Set ℂ) where
-  toFun : ℂ → ℂ
-  invFun : ℂ → ℂ
-  holomorphic : DifferentiableOn ℂ toFun U
-  inverse_holomorphic : DifferentiableOn ℂ invFun W
-  mapsTo : MapsTo toFun U W
-  inverse_mapsTo : MapsTo invFun W U
-  left_inv : ∀ z ∈ U, invFun (toFun z) = z
-  right_inv : ∀ z ∈ W, toFun (invFun z) = z
-
-/-- The symmetric normalized logarithmic model used in §4. -/
-structure LogModel (V : Set ℂ) extends ConformalEquivalence V target where
-  open_domain : IsOpen V
-  base_mem : (-1 : ℂ) ∈ V
-  base_value : toFun (-1) = 1
-  positive_derivative : 0 < (deriv toFun (-1)).re
-  real_derivative : (deriv toFun (-1)).im = 0
-  exp_injective : InjOn Complex.exp V
-  symmetric_domain : ∀ z ∈ V, star z ∈ V
-  symmetric_map : ∀ z ∈ V, toFun (star z) = star (toFun z)
-  escape : ∀ z : ℕ → ℂ, (∀ n, z n ∈ target) →
-    Tendsto (fun n => ‖z n‖) atTop atTop →
-    Tendsto (fun n => (invFun (z n)).re) atTop atTop
-
-/-- A gate in block n is indexed by a member of Fin (n + 1). -/
-abbrev GateIndex := Σ n : ℕ, Fin (n + 1)
-
-/-- Gate parameters have the product topology on closed real intervals. -/
-abbrev ParameterBox (a b : GateIndex → ℝ) := ∀ i, Icc (a i) (b i)
-
-structure BlockParameters where
-  gap : ℕ → ℝ
-  tunnelHeight : ℕ → ℝ
-  gap_ge_one : ∀ n, 1 ≤ gap n
-  tunnel_pos : ∀ n, 0 < tunnelHeight n
-  tunnel_le_quarter : ∀ n, tunnelHeight n ≤ 1 / 4
-
-def sliceMaximum (σ : Set ℂ) (f : ℂ → ℂ) : ℝ :=
-  sSup ((fun z => ‖f (Complex.exp z)‖) '' σ)
-
-/-- The passage and the two symmetric chambers for each gate. -/
-abbrev SliceIndex (n : ℕ) := Option (Fin (n + 1) × Bool)
-
-/-- The output of the analytic chamber and gate estimates, before shooting. -/
-structure ShootingFamily where
-  lower : GateIndex → ℝ
-  upper : GateIndex → ℝ
-  lower_lt_upper : ∀ i, lower i < upper i
-  F : ParameterBox lower upper → ℂ → ℂ
-  entire : ∀ δ, Entire (F δ)
-  not_monomial : ∀ δ, ¬ IsMonomial (F δ)
-  locally_uniform : ∀ δ, TendstoLocallyUniformly F (F δ) (𝓝 δ)
-  x : ℕ → ℝ
-  x_escape : Tendsto x atTop atTop
-  segment : ∀ n, SliceIndex n → Set ℂ
-  compact_segment : ∀ n i, IsCompact (segment n i)
-  nonempty_segment : ∀ n i, (segment n i).Nonempty
-  vertical_segment : ∀ n i z, z ∈ segment n i → z.re = x n
-  disjoint_images : ∀ n i j, i ≠ j →
-    Disjoint (Complex.exp '' segment n i) (Complex.exp '' segment n j)
-  reflected_maxima : ∀ δ n m,
-    sliceMaximum (segment n (some (m, false))) (F δ) =
-      sliceMaximum (segment n (some (m, true))) (F δ)
-  floor : ℝ
-  ceiling : ℝ
-  ceiling_lt_floor : ceiling < floor
-  passage_lower : ∀ δ n, floor ≤ sliceMaximum (segment n none) (F δ)
-  outside_upper : ∀ δ n z, ‖z‖ = Real.exp (x n) →
-    z ∉ ⋃ i, Complex.exp '' segment n i → ‖F δ z‖ ≤ ceiling
-  open_gate : ∀ i δ, (δ i : ℝ) = upper i →
-    0 < sliceMaximum (segment i.1 (some (i.2, true))) (F δ) -
-      sliceMaximum (segment i.1 none) (F δ)
-  closed_gate : ∀ i δ, (δ i : ℝ) = lower i →
-    sliceMaximum (segment i.1 (some (i.2, true))) (F δ) -
-      sliceMaximum (segment i.1 none) (F δ) < 0
 
 /-- Removing the zero at the origin leaves a nonvanishing value at zero
 and a nonconstant entire factor. -/
@@ -235,6 +165,7 @@ section
 # `MaxModulusPoints.Liminf.Basic`
 -/
 
+
 open scoped Filter Topology
 open scoped ComplexConjugate
 
@@ -242,9 +173,12 @@ open scoped ComplexConjugate
 
 namespace MaxModulusPoints.Liminf
 
+/-- Monomials include every constant function. -/
 def IsMonomial (f : ℂ → ℂ) : Prop :=
   ∃ c : ℂ, ∃ n : ℕ, f = fun z => c * z ^ n
 
+/-- A nonzero entire function factors as a power at the origin times an entire function
+nonvanishing there. -/
 theorem exists_factorization_at_origin (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (hfnz : ∃ z, f z ≠ 0) :
     ∃ m : ℕ, ∃ g : ℂ → ℂ, Differentiable ℂ g ∧ g 0 ≠ 0 ∧
@@ -300,6 +234,7 @@ theorem exists_factorization_at_origin (f : ℂ → ℂ) (hf : Differentiable �
 
 end MaxModulusPoints.Liminf
 
+
 end
 
 -- ===== source module MaxModulusPoints.Liminf.Products =====
@@ -309,6 +244,7 @@ section
 /-!
 # `MaxModulusPoints.Liminf.Products`
 -/
+
 
 open Filter Topology
 open scoped ComplexConjugate
@@ -363,6 +299,7 @@ theorem reflected_product_nonconstant (g : ℂ → ℂ) (hg : Differentiable ℂ
 
 end MaxModulusPoints.Liminf
 
+
 end
 
 -- ===== source module MaxModulusPoints.Liminf.Radial =====
@@ -372,6 +309,7 @@ section
 /-!
 # `MaxModulusPoints.Liminf.Radial`
 -/
+
 
 open MeasureTheory Set
 
@@ -737,6 +675,7 @@ theorem exists_deriv_pos_away_countable {F : ℝ → ℝ} {Q : Set ℝ} {a b : �
 
 end MaxModulusPoints.Liminf
 
+
 end
 
 -- ===== source module MaxModulusPoints.Liminf.Packages =====
@@ -746,6 +685,7 @@ section
 /-!
 # `MaxModulusPoints.Liminf.Packages`
 -/
+
 
 open Filter
 open Set
@@ -2822,6 +2762,7 @@ theorem small_coordinate_bound_proof {f : ℂ → ℂ} (d : NormalizedFunction f
 
 end MaxModulusPoints.Blueprint.Packages
 
+
 end
 
 -- ===== source module MaxModulusPoints.Blueprint.Interfaces.ExceptionalRadii =====
@@ -2833,6 +2774,7 @@ section
 
 One declaration of `MaxModulusPoints.Blueprint.Interfaces`, in its own module so that it can import the module that proves it.
 -/
+
 
 noncomputable section
 
@@ -2865,6 +2807,7 @@ A uniform small-coordinate bound excludes high-count fibers near product zero.
 The exclusion persists under closure, and compactness of the spherical value
 space makes the product projection closed.
 -/
+
 
 noncomputable section
 
@@ -2965,6 +2908,7 @@ The logarithmic derivative of a nonzero entire function has a simple genuine
 pole at each of its zeros away from the origin. Assigning infinity there gives
 a continuous spherical-valued function.
 -/
+
 
 noncomputable section
 
@@ -3091,6 +3035,7 @@ Away from the value at the origin, both physical coordinates are uniformly
 bounded below. A bounded product then bounds them above. Spherical continuity
 turns these bounds into compact fibers and exact capture near each target.
 -/
+
 
 noncomputable section
 
@@ -3240,6 +3185,7 @@ The first coordinate embeds each nonzero-product fiber into the zeros of one
 nonzero entire function. Compact capture and isolated zeros give finiteness.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -3333,6 +3279,7 @@ A nonconstant analytic germ is a positive integral power of a local conformal
 coordinate after subtracting its central value.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -3416,6 +3363,7 @@ The inverse coordinate supplies analytic representatives of the local inverse
 roots. Both inverse identities hold on neighborhoods of their respective centers.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -3478,6 +3426,7 @@ section
 Local power coordinates enumerate physical inverse roots by roots of unity.
 The enumeration is exact on a fixed neighborhood of the physical root.
 -/
+
 
 noncomputable section
 
@@ -3591,6 +3540,7 @@ Clearing the denominator gives an entire equation. A constant germ of the
 logarithmic derivative would make the normalized entire factor constant.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -3664,6 +3614,7 @@ section
 The reciprocal of a genuine simple pole extends analytically by zero and has
 a nonzero derivative. It therefore has an analytic local inverse.
 -/
+
 
 noncomputable section
 
@@ -3746,6 +3697,7 @@ The map sending zero to infinity and a nonzero parameter to its reciprocal
 is a continuous injective value chart. Near a pole it represents the actual
 spherical logarithmic derivative through the analytic reciprocal coordinate.
 -/
+
 
 noncomputable section
 
@@ -3831,6 +3783,7 @@ Finite centers use translation; infinity uses reciprocation. In either case,
 the actual logarithmic derivative is represented by an injective spherical
 value chart applied to a nonconstant analytic germ vanishing at the root.
 -/
+
 
 noncomputable section
 
@@ -3927,6 +3880,7 @@ analytic power coordinate then gives an exact finite family of physical roots
 over that common parameter in either a finite or an infinite value chart.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -4014,6 +3968,7 @@ section
 Compact capture and local power coordinates enumerate every nearby physical
 pair at the same common-power parameter. Indices may repeat physical pairs.
 -/
+
 
 noncomputable section
 
@@ -4167,6 +4122,7 @@ Cardinalities are taken after identifying equal physical pairs, so repeated
 indices do not affect the count.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -4296,6 +4252,7 @@ Matching its radius with a positive integral power ensures that every parameter
 root over the window lies inside the same disk.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -4398,6 +4355,7 @@ The product and value windows are shrunk together with the parameter radius.
 Every full raw open-disk image stays in the final window, and every actual
 target there is captured at each of its common-power parameters.
 -/
+
 
 noncomputable section
 
@@ -4528,6 +4486,7 @@ disk. Compactness of a smaller closed parameter disk then closes any finite
 subunion of raw images inside the full open value cylinder.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -4616,6 +4575,7 @@ Stabilized analytic comparisons give constant physical counts on a punctured
 parameter disk. Whole-image regularity prevents the central physical fiber
 from being larger than the nearby one.
 -/
+
 
 noncomputable section
 
@@ -4723,6 +4683,7 @@ At a nonzero parameter, a positive power has nonzero derivative. The finite
 common value, also in a pole chart, therefore has an analytic local inverse.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -4798,6 +4759,7 @@ If every graph through the chosen target has the same germ, continuity removes
 the other finitely many graphs from a smaller product neighborhood. The whole
 actual image there is then exactly one holomorphic graph.
 -/
+
 
 noncomputable section
 
@@ -4885,6 +4847,7 @@ of their parameters. Stabilizing these finitely many rotated comparisons
 separates punctured raw image branches.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -4970,6 +4933,7 @@ Invert the common value parameter near a nonzero parameter. Roots of unity
 then give a finite analytic graph description of the whole local image.
 Stabilized product comparisons identify every graph through the chosen target.
 -/
+
 
 noncomputable section
 
@@ -5096,6 +5060,7 @@ Shrink the matched cover until rotated product comparisons and physical
 equality kernels stabilize. The whole window stays away from zero products
 and the omitted value, and every punctured branch has a constant actual count.
 -/
+
 
 noncomputable section
 
@@ -5251,6 +5216,7 @@ central-cardinality comparison prevents an isolated regular high target.
 Relative closedness then identifies the local high-count closure exactly with
 the selected full raw image union, including at an infinite center.
 -/
+
 
 noncomputable section
 
@@ -5408,6 +5374,7 @@ Every point of the high-count closure away from the omitted value lies on
 such a branch, including points over infinity.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -5483,6 +5450,7 @@ A product bound therefore puts one surviving pair in a fixed compact annulus
 product. Restricted compact capture and isolated zeros also hold at the value
 at the origin; full-fiber properness is not needed for these statements.
 -/
+
 
 noncomputable section
 
@@ -5615,6 +5583,7 @@ compact set give a finite common-power family. It captures every nearby pair
 in that compact set at each common-value parameter. The analytic branches
 themselves may leave the compact set, and no count is assigned to this family.
 -/
+
 
 noncomputable section
 
@@ -5769,6 +5738,7 @@ raw image in the target window. One compact surviving pair covers every nearby
 high-count target. Relative closedness extends that containment to its closure,
 including at the value at the origin.
 -/
+
 
 noncomputable section
 
@@ -5995,6 +5965,7 @@ the target. Continuity removes the other graphs, so the finite raw union is
 locally contained in one analytic graph, without any full-fiber capture claim.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -6164,6 +6135,7 @@ compact-survivor branch. It is also closed, so connectedness propagates one
 noncentral member throughout the punctured disk and closedness includes its
 center.
 -/
+
 
 noncomputable section
 
@@ -6416,6 +6388,7 @@ an open set. Analytic continuation and derivative constancy would then make
 the reflected product constant on the punctured plane.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.FiberContinuation
@@ -6590,6 +6563,7 @@ to be nonconstant as a germ, so the open mapping theorem gives a neighborhood
 in the product projection.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.Blueprint.Packages
@@ -6640,6 +6614,7 @@ section
 One declaration of `MaxModulusPoints.Blueprint.Interfaces`, in its own module so that it can import the module that proves it.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.Blueprint
@@ -6673,6 +6648,7 @@ section
 One declaration of `MaxModulusPoints.Blueprint.Interfaces`, in its own module so that it can import the module that proves it.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.Blueprint
@@ -6703,6 +6679,7 @@ section
 One declaration of `MaxModulusPoints.Blueprint.Interfaces`, in its own module so that it can import the module that proves it.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.Blueprint
@@ -6732,6 +6709,7 @@ section
 
 One declaration of `MaxModulusPoints.Blueprint.Interfaces`, in its own module so that it can import the module that proves it.
 -/
+
 
 noncomputable section
 
@@ -6764,6 +6742,7 @@ section
 The open product projection, compactness of the spherical value space and
 the excluded small-product cylinder give the regular-fiber bound.
 -/
+
 
 noncomputable section
 
@@ -6799,6 +6778,7 @@ section
 One declaration of `MaxModulusPoints.Blueprint.Interfaces`, in its own module so that it can import the module that proves it.
 -/
 
+
 noncomputable section
 
 namespace MaxModulusPoints.Blueprint
@@ -6831,6 +6811,7 @@ section
 
 One declaration of `MaxModulusPoints.Blueprint.Interfaces`, in its own module so that it can import the module that proves it.
 -/
+
 
 noncomputable section
 
@@ -6902,6 +6883,7 @@ theorem cofinal (f : ℂ → ℂ) (hf : Entire f) (hn : ¬ IsMonomial f) : Cofin
   exact cofinal_bound_of_fibers d L hbound Q hQ (Packages.radial_envelope d Q hQ.1)
 
 end MaxModulusPoints.Blueprint
+
 
 end
 

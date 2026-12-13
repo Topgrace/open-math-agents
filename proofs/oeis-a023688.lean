@@ -213,6 +213,8 @@ private lemma coeff_zero_psInv {f : PowerSeries ℚ} (hf : coeff 0 f ≠ 0) :
     coeff 0 (psInv f) = (coeff 0 f)⁻¹ := by
   simp [psInv, coeff_zero_eq_constantCoeff_apply]
 
+/-! #### Composition `psComp f g` for `coeff 0 g = 0` -/
+
 private lemma coeff_pow_eq_zero_of_lt {g : PowerSeries ℚ} (hg : coeff 0 g = 0) :
     ∀ {k n : ℕ}, n < k → coeff n (g ^ k) = 0
   | 0, _, h => by omega
@@ -644,6 +646,8 @@ private lemma dvd_24_c {k : ℕ} (hk : 1 ≤ k) : (24 : ℤ) ∣ OMA.S_oeis_a023
     push_cast
     ring
   exact ⟨(P ^ (24 * k - 1) * Polynomial.derivative P).coeff (k - 1), hcancel⟩
+
+
 
 /-! ### Part 2B: Finite `q`-binomial Jacobi Triple Product, AGM identities, Landen & Clausen ODEs -/
 
@@ -1704,6 +1708,7 @@ private lemma jacobi_abstruse : T3 ^ 4 - T4 ^ 4 = X * T2' ^ 4 := by
   calc 2 * psSq (T3 ^ 2) * (2 * X * psSq (T2' ^ 2))
       = X * (4 * (psSq (T3 ^ 2) * psSq (T2' ^ 2))) := by ring
     _ = X * (4 * psSq (T3 ^ 2 * T2' ^ 2)) := by rw [← psSq_mul]
+
 
 /-! ### Part 2C: Differential identity, Landen & Clausen ODEs, and final assembly -/
 

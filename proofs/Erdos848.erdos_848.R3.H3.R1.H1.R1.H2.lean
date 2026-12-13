@@ -40,8 +40,27 @@ lemma C7set_card (N : ℕ) : (C7set N).card = c7 N := by
     · rw [Finset.card_insert_of_notMem (by simp), ih]; omega
     · rw [ih]; omega
 
+/- ### Elementary congruence facts (F1–F4 of the written proof) -/
+
 lemma mod_mul_add_one (a b m : ℕ) : (a * b + 1) % m = ((a % m) * (b % m) + 1) % m := by
   rw [Nat.add_mod, Nat.mul_mod]; conv_rhs => rw [Nat.add_mod]
+
+/-- (F2, first half) if `a ≡ 7` then `25 ∣ ab+1 ↔ b ≡ 7 (mod 25)`. -/
+lemma F2_seven (a b : ℕ) (ha : a % 25 = 7) : 25 ∣ a * b + 1 ↔ b % 25 = 7 := by
+  rw [Nat.dvd_iff_mod_eq_zero, mod_mul_add_one, ha]
+  have h := Nat.mod_lt b (by norm_num : 25 > 0)
+  interval_cases (b % 25) <;> simp
+
+/-- (F3) `a ≡ 7`, `b ≡ 18 (mod 25)` ⟹ `25 ∤ ab+1`. -/
+lemma F3 (a b : ℕ) (ha : a % 25 = 7) (hb : b % 25 = 18) : ¬ 25 ∣ a * b + 1 := by
+  rw [F2_seven a b ha, hb]; norm_num
+
+/-- (F4) for odd `a, b`: `4 ∣ ab+1 ↔ a ≢ b (mod 4)`. -/
+lemma F4 (a b : ℕ) (ha : a % 2 = 1) (hb : b % 2 = 1) : 4 ∣ a * b + 1 ↔ a % 4 ≠ b % 4 := by
+  rw [Nat.dvd_iff_mod_eq_zero, mod_mul_add_one]
+  have ha4 : a % 4 = 1 ∨ a % 4 = 3 := by omega
+  have hb4 : b % 4 = 1 ∨ b % 4 = 3 := by omega
+  rcases ha4 with h1 | h1 <;> rcases hb4 with h2 | h2 <;> simp [h1, h2]
 
 end Erdos848
 end
@@ -881,6 +900,7 @@ theorem sqrtCount_oddPrimePow_le {p e c : ℕ} (hp : p.Prime) (hodd : p ≠ 2) (
         apply card_le_card; intro y hy
         rcases key y hy with h | h <;> simp [h]
     _ ≤ 2 := Finset.card_le_two
+
 
 /-- Two odd numbers whose squares agree modulo `2^e` (`e ≥ 3`) agree up to sign modulo `2^(e-1)`. -/
 lemma two_pow_sq_eq {e : ℕ} (he : 3 ≤ e) {x y : ℤ} (hx : x % 2 = 1) (hy : y % 2 = 1)
@@ -2185,6 +2205,7 @@ def stAt : Nat → PSt
   | 0 => ⟨0, 0, 0, 0⟩
   | n + 1 => stepSt (n + 1) (stAt n)
 
+/-- Look a point up in the table (falling back to the specification). -/
 def lookD (tab : List (Nat × PSt)) (x : Nat) : PSt :=
   match tab.find? (fun e => e.1 == x) with
   | some e => e.2
@@ -2213,10 +2234,11 @@ namespace ErdosComp
 
 /- ### Squarefreeness -/
 
-inductive Op where
-  | opn (v : Nat)
-  | place (v c : Nat)
-  | move (u c₁ c₂ : Nat)
+/- ### Marks for `V` -/
+
+/- ### Untrusted certificates for `buildMarks` -/
+
+/- ### Guarded colouring -/
 
 end ErdosComp
 end
@@ -4381,6 +4403,7 @@ lemma addCE_le {a b : CE} {N : ℕ} {X Y : ℝ} (hX : X ≤ (a.1 : ℝ) * N + a.
     X + Y ≤ ((addCE a b).1 : ℝ) * N + (addCE a b).2 := by
   simp only [addCE]; push_cast; linarith
 
+/-- **Lemma D.** -/
 lemma lemmaD {c : CE} {Nlo N X : ℕ} (hok : okCE Nlo c = true) (hN : Nlo ≤ N)
     (hX : (X : ℝ) ≤ (c.1 : ℝ) * N + c.2) : X ≤ c7 N := by
   unfold okCE at hok
