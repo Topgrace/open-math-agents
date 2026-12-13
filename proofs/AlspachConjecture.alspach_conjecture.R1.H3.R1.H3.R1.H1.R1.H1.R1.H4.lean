@@ -949,6 +949,7 @@ theorem consecutive_hamilton {n : ℕ} [NeZero n] (odd : Odd n) : ConsecutivePai
 end TwoHams.Cayley
 end
 
+
 open SimpleGraph AlspachConjecture TwoHams
 open scoped Classical
 

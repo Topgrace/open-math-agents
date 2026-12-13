@@ -19,13 +19,11 @@ theorem normalDifference_neg {n s : Nat} (hn : n % 3 = 1)
   · exact Or.inl (by omega)
   · exact Or.inr (Or.inr (by omega))
 
-/-- The largest odd lift in {-1,1,3} of the color difference modulo three. -/
-def maxStep (a b : Fin 3) : Int :=
-  if a = b then 3 else if ((b.val : Int) - a.val) % 3 = 1 then 1 else -1
-
+/-- The integral shortfall of a character from the middle third. -/
 def characterDeficit (n : Nat) (x : Int) : Int :=
   max 0 ((n : Int) - 3 * min (x % n) ((n : Int) - x % n))
 
+/-- A proper connection is proper at every translate, not just at one selected edge. -/
 def GoodDirection {A : Type*} [Add A] (c : A → Fin 3) (s : A) : Prop :=
   ∀ v, c v ≠ c (v + s)
 
@@ -47,17 +45,17 @@ theorem GoodDirection.neg {A : Type*} [AddCommGroup A] {c : A → Fin 3} {s : A}
   have h := hs (v + -s)
   simpa only [add_assoc, neg_add_cancel, add_zero] using h.symm
 
-structure IsColorLift {A : Type*} [Add A] (c : A → Fin 3) (u s : A) (e : A → Int) : Prop where
-  odd : ∀ v, e v % 2 = 1
-  mod_three : ∀ v, e v % 3 = ((c (v + s)).val - (c v).val : Int) % 3
-  bound : ∀ v, -3 ≤ e v ∧ e v ≤ 3
-  flat : ∀ v, e (v + u) - e v =
-    maxStep (c (v + s)) (c (v + s + u)) - maxStep (c v) (c (v + u))
+/-- Both the total deficit estimate and all compatible flux witnesses use the same character. -/
 
 theorem ThreeStepReachable.neg {A : Type*} [AddCommGroup A] {c : A → Fin 3} {s : A}
     (hs : ThreeStepReachable c s) : ThreeStepReachable c (-s) := by
   obtain ⟨a, b, d, rfl, ha, hb, hd⟩ := hs
   exact ⟨-a, -b, -d, by abel, ha.neg, hb.neg, hd.neg⟩
+
+/-- The cyclic connection graph with an Andrásfai graph inserted into every designated gap. -/
+
+
+
 
 def HasSignedWords {A : Type*} [AddCommGroup A] (J : Finset A) (r : Nat) (s : A) : Prop :=
   ∃ W : Fin r → Fin 3 → A,
@@ -65,6 +63,8 @@ def HasSignedWords {A : Type*} [AddCommGroup A] (J : Finset A) (r : Nat) (s : A)
     (∀ i p, W i p ∈ J ∨ -W i p ∈ J) ∧
     (∀ i p, SignedDistinct s (W i p)) ∧
     (∀ i j, i ≠ j → ∀ p q, SignedDistinct (W i p) (W j q))
+
+/-- The entire graph construction is reduced to finite arithmetic conditions on cyclic data. -/
 
 theorem normalDifference_pos {n s : Nat} (hn : 1 < n) (hs : NormalDifference n s) :
     0 < s := by
@@ -278,6 +278,10 @@ theorem hasSignedWords_of_avoidance {A : Type*} [AddCommGroup A]
   have hw : W i p ≠ s ∧ W i p ≠ -s := by
     simpa only [F, Finset.mem_insert, Finset.mem_singleton, not_or] using havoid i p
   exact (show SignedDistinct (W i p) s from hw).symm
+
+
+
+
 
 theorem exists_large_crt {I : Type*} [Fintype I] (m a : I → Nat)
     (hm : ∀ i, 0 < m i) (hcop : Pairwise (fun i j => (m i).Coprime (m j))) (B : Nat) :
@@ -1216,6 +1220,7 @@ theorem parameter_coordinates_determine_class {q N : Nat} (hq : 0 < q)
 
 /-- A finite witness in the representation required by the parent reduction. -/
 
+
 theorem exists_fin_value_outside {A : Type*} [DecidableEq A] {M : Nat}
     (f : Fin (M + 1) → A) (hf : Function.Injective f) (F : Finset A) (hF : F.card ≤ M) :
     ∃ i, f i ∉ F := by
@@ -1363,6 +1368,7 @@ theorem cyclic_data_canonical_ne_neg_unit {r : Nat} (p : CyclicIntegerData r) [N
   rw [he, ZMod.val_neg_of_ne_zero] at hS
   have hv := ZMod.val_lt (p.unitDirection i : ZMod p.n)
   omega
+
 
 theorem cyclic_data_unitDirection_zero {r : Nat} (p : CyclicIntegerData r) :
     p.unitDirection 0 = 1 := by
@@ -1744,6 +1750,7 @@ theorem int_eq_zero_or_unit_of_natAbs_le_one {z : Int} (h : z.natAbs ≤ 1) :
       rcases (show n = 0 ∨ n = 1 by omega) with rfl | rfl <;> decide
   | negSucc n => change n + 1 ≤ 1 at h; omega
 
+
 theorem characterDeficit_nonneg (n : Nat) (x : Int) : 0 ≤ characterDeficit n x :=
   le_max_left _ _
 
@@ -2044,6 +2051,7 @@ theorem middle_third_phase_shift {L X b : Int} (hL : 0 < L) (hb : 2 * |b| < L)
     simpa only [add_sub_cancel_left] using h
   have he := int_modEq_eq_of_twice_abs_lt hdiff hb hmod
   omega
+
 
 theorem integer_box_affine_of_constant_steps {I : Type*} [Fintype I] [DecidableEq I]
     (m : I → Nat) (f : (I → Nat) → Int) (δ : I → Int)

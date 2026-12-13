@@ -53,6 +53,25 @@ namespace EFG
 def L {k : ℕ} (a : Fin k → ℕ) : Finset ℕ :=
   Finset.univ.image (fun b : (j : Fin k) → Fin (a j + 1) ↦ ∑ j, (j.val+1)*(b j).val)
 
+theorem cut {k : ℕ} (a : Fin (k+1) → ℕ) :
+    N a ≤ N (fun j : Fin k ↦ a j.castSucc) * (a (Fin.last k)+1) := by
+  classical
+  let S := L (fun j : Fin k ↦ a j.castSucc)
+  let T := S ×ˢ Finset.range (a (Fin.last k)+1)
+  let F (p : ℕ × ℕ) := p.1 + (k+1)*p.2
+  have hs : L a ⊆ T.image F := by
+    intro z hz
+    obtain ⟨b, _, rfl⟩ := Finset.mem_image.mp hz
+    let u := ∑ j : Fin k, (j.val+1)*(b j.castSucc).val
+    refine Finset.mem_image.mpr ⟨(u,(b (Fin.last k)).val), Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
+    · exact Finset.mem_image.mpr ⟨fun j ↦ b j.castSucc, Finset.mem_univ _, rfl⟩
+    · exact Finset.mem_range.mpr (b _).isLt
+    · rw [Fin.sum_univ_castSucc]; rfl
+  calc
+    N a ≤ (T.image F).card := Finset.card_le_card hs
+    _ ≤ T.card := Finset.card_image_le
+    _ = _ := by simp [T,S,N,L]
+
 noncomputable def E (k : ℕ) := ∑' a : Fin k → ℕ, (N a : ℝ)*weight a
 
 end EFG
@@ -62,6 +81,9 @@ end EFG
 namespace EFG
 noncomputable def delta : ℝ := 1-(1+Real.log (Real.log 2))/Real.log 2
 open Finset
+noncomputable def layer {k : ℕ} (q : ℕ) : Finset (Fin k → ℕ) :=
+  piAntidiag univ q
+
 end EFG
 
 namespace Green87Blocks
@@ -117,19 +139,11 @@ end Green87Blocks
 namespace Green87Blocks
 open Finset
 
-structure LengthLaw where
-  support : Finset ℕ
-  weight : ℕ → ℝ
-  nonneg : ∀ d ∈ support, 0 ≤ weight d
-  norm : ∑ d ∈ support, weight d = 1
-  peak : ℝ
-  peak_nonneg : 0 ≤ peak
-  peak_bound : ∀ d ∈ support, weight d ≤ peak
-
 end Green87Blocks
 namespace Green87Blocks
 open Real Finset
 
+def block (i : ℕ) : Finset ℕ := Ico (2^i) (2^(i+1))
 end Green87Blocks
 namespace Green87Blocks
 open Real Finset
@@ -339,6 +353,7 @@ theorem U_le (k r : ℕ) (hk : 0 < k) : U k r ≤ 1 / (r.factorial : ℝ) := by
   calc
     U k r ≤ ∫ _x in simplex r, (1:ℝ) := integral_mono hg hc him
     _ = _ := by simp only [setIntegral_const,smul_eq_mul,mul_one]; apply (eq_div_iff (by positivity)).2; rw [mul_comm,simplex_vol]
+
 
 end
 end Green87Upper
@@ -2078,6 +2093,7 @@ end
 end Green87Cluster
 end
 
+
 namespace Green87Ford
 open Real Finset EFG Green87Upper
 noncomputable section
@@ -2097,6 +2113,11 @@ theorem SerS_nonneg (k : ℕ) : 0 ≤ SerS k := by
   positivity
 
 theorem SerX_nonneg (k : ℕ) : 0 ≤ SerX k := mul_nonneg (by positivity) (SerS_nonneg k)
+
+
+
+
+
 
 theorem dyadicS {D : ℝ} (hd : 0 ≤ D) (hf : Ford D) (m : ℕ) :
   let k := 2^m
@@ -2249,6 +2270,7 @@ theorem final_exists' {D' : ℝ} (hf : Ford (max 8 D')) :
 
 end
 end Green87Ford
+
 
 theorem OMA.solution : OMA.R_Green87_green_87_variants_order_R2_H2_R1.H3 := by
   unfold OMA.R_Green87_green_87_variants_order_R2_H2_R1.H3

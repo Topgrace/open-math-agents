@@ -1,5 +1,6 @@
 import FormalConjectures.ErdosProblems.«876»
 
+
 /-!
 Erdős Problem 876 (i) is false: no infinite sum-free set has `a (n+1) - a n < n` for all large `n`.
 The argument is Samuel Korsky's, An Integral Criterion for Gaps in Sum-Free Sequences (2026), Theorem 2.1(i)
@@ -191,15 +192,6 @@ noncomputable section
 def nearestIntegerDistance (x : ℝ) : ℝ :=
   min (Int.fract x) (1 - Int.fract x)
 
-/-- Number of members of `A` in the integer interval `[1,x]`. -/
-def countingFunction (A : Set ℕ) (x : ℕ) : ℕ := by
-  classical
-  exact ((Finset.Icc 1 x).filter (fun n => n ∈ A)).card
-
-/-- The cardinality difference in the first hypothesis. -/
-def dyadicIncrement (A : Set ℕ) (x : ℕ) : ℕ :=
-  countingFunction A (2 * x) - countingFunction A x
-
 /-- Partial sums, in the natural order, of the nonnegative series appearing in
 Problem 254. -/
 def phasePartialSum (A : Set ℕ) (θ : ℝ) (N : ℕ) : ℝ := by
@@ -328,47 +320,6 @@ section
 namespace LocalCassels.GrowthPartition
 
 noncomputable section
-
-def powerShell (A : Set ℕ) (j : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.Ioc (2 ^ j) (2 ^ (j + 1))).filter (fun n => n ∈ A)
-
-def countingFunction (A : Set ℕ) (x : ℕ) : ℕ := by
-  classical
-  exact ((Finset.Icc 1 x).filter (fun n => n ∈ A)).card
-
-def dyadicIncrement (A : Set ℕ) (x : ℕ) : ℕ :=
-  countingFunction A (2 * x) - countingFunction A x
-
-def shellCount (A : Set ℕ) (x : ℕ) : ℕ := by
-  classical
-  exact ((Finset.Ioc x (2 * x)).filter (fun n => n ∈ A)).card
-
-lemma dyadicIncrement_eq_shellCard (A : Set ℕ) (x : ℕ) :
-    dyadicIncrement A x = shellCount A x := by
-  classical
-  let s := (Finset.Icc 1 x).filter (fun n => n ∈ A)
-  let t := (Finset.Icc 1 (2 * x)).filter (fun n => n ∈ A)
-  have hst : s ⊆ t := by
-    intro n hn
-    simp only [s, t, Finset.mem_filter, Finset.mem_Icc] at hn ⊢
-    exact ⟨⟨hn.1.1, hn.1.2.trans (by omega)⟩, hn.2⟩
-  rw [dyadicIncrement, countingFunction, countingFunction]
-  change t.card - s.card = _
-  rw [← Finset.card_sdiff_of_subset hst]
-  apply congrArg Finset.card
-  ext n
-  simp only [t, s, Finset.mem_sdiff, Finset.mem_filter,
-    Finset.mem_Icc, Finset.mem_Ioc]
-  constructor
-  · rintro ⟨⟨hlo, hA⟩, hnot⟩
-    refine ⟨⟨?_, hlo.2⟩, hA⟩
-    by_contra hnx
-    exact hnot ⟨⟨hlo.1, Nat.le_of_not_gt hnx⟩, hA⟩
-  · rintro ⟨⟨hxn, hn2x⟩, hA⟩
-    refine ⟨⟨⟨by omega, hn2x⟩, hA⟩, ?_⟩
-    rintro ⟨⟨_, hnx⟩, _⟩
-    omega
 
 end
 
@@ -588,17 +539,6 @@ open LocalCassels.GrowthPartition LocalCassels.InfiniteCoinCover
 
 noncomputable section
 
-/-- The set obtained by taking prescribed reserves from every power shell. -/
-def reserveSet (R : ℕ → Finset ℕ) : Set ℕ :=
-  {n | ∃ j, n ∈ R j}
-
-lemma reserveSet_subset {A : Set ℕ} {R : ℕ → Finset ℕ}
-    (hsub : ∀ j, R j ⊆ powerShell A j) : reserveSet R ⊆ A := by
-  classical
-  intro n hn
-  obtain ⟨j, hnj⟩ := hn
-  exact (Finset.mem_filter.mp (hsub j hnj)).2
-
 end
 
 end LocalCassels.ReserveGrowth
@@ -610,36 +550,6 @@ namespace LocalCassels
 open Filter
 
 noncomputable section
-
-def shellCount (A : Set ℕ) (x : ℕ) : ℕ := by
-  classical
-  exact ((Finset.Ioc x (2 * x)).filter (fun n => n ∈ A)).card
-
-lemma dyadicIncrement_eq_shellCard (A : Set ℕ) (x : ℕ) :
-    dyadicIncrement A x = shellCount A x := by
-  classical
-  let s := (Finset.Icc 1 x).filter (fun n => n ∈ A)
-  let t := (Finset.Icc 1 (2 * x)).filter (fun n => n ∈ A)
-  have hst : s ⊆ t := by
-    intro n hn
-    simp only [s, t, Finset.mem_filter, Finset.mem_Icc] at hn ⊢
-    exact ⟨⟨hn.1.1, hn.1.2.trans (by omega)⟩, hn.2⟩
-  rw [dyadicIncrement, countingFunction, countingFunction]
-  change t.card - s.card = _
-  rw [← Finset.card_sdiff_of_subset hst]
-  apply congrArg Finset.card
-  ext n
-  simp only [t, s, Finset.mem_sdiff, Finset.mem_filter,
-    Finset.mem_Icc, Finset.mem_Ioc]
-  constructor
-  · rintro ⟨⟨hlo, hA⟩, hnot⟩
-    refine ⟨⟨?_, hlo.2⟩, hA⟩
-    by_contra hnx
-    exact hnot ⟨⟨hlo.1, Nat.le_of_not_gt hnx⟩, hA⟩
-  · rintro ⟨⟨hxn, hn2x⟩, hA⟩
-    refine ⟨⟨⟨by omega, hn2x⟩, hA⟩, ?_⟩
-    rintro ⟨⟨_, hnx⟩, _⟩
-    omega
 
 end
 
@@ -874,15 +784,6 @@ open LocalCassels.FourSyndeticClasses LocalCassels.ReserveGrowth
 open LocalCassels.UniversalCorrectionPartition
 
 noncomputable section
-
-lemma reserveSet_subset
-    {A : Set ℕ} {R : ℕ → Finset ℕ}
-    (hsub : ∀ j, R j ⊆ powerShell A j) :
-    reserveSet R ⊆ A := by
-  classical
-  intro n hn
-  obtain ⟨j, hnj⟩ := hn
-  exact (Finset.mem_filter.mp (hsub j hnj)).2
 
 end
 
@@ -1611,6 +1512,7 @@ namespace LocalCassels.TailModularCoverage
 noncomputable section
 
 end
+
 
 end LocalCassels.TailModularCoverage
 end
@@ -5581,5 +5483,6 @@ theorem erdos_876_parts_i_disproved : ¬ (type_of% @Erdos876.erdos_876.parts.i) 
 end E876
 
 end
+
 
 theorem OMA.disproof : ¬ (type_of% @Erdos876.erdos_876.parts.i) := E876.erdos_876_parts_i_disproved

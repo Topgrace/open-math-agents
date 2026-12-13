@@ -104,6 +104,8 @@ open OMA.S_oeis_a340882
 
 open Finset
 
+/-- The pre-period of $R(\cdot, q)$ modulo $p^e$ for a prime $p$ with $v = v_p(1 + q) \ge 1$:
+$0$ if $e \le v$, $1$ if $v < e \le 5v$, and $\lfloor (e-1)/(2v) \rfloor$ if $e > 5v$. -/
 def localPrePeriod (e v : ℕ) : ℕ :=
   if e ≤ v then 0 else if e ≤ 5 * v then 1 else (e - 1) / (2 * v)
 
@@ -173,6 +175,8 @@ lemma S_add_period (y : A) {o : ℕ} (hy : y ^ o = 1) {n : ℕ} (hn : 1 ≤ n) :
 end Ring
 
 lemma R_eq (n : ℕ) (q : ℤ) : R n q = S (1 + q) n := rfl
+
+/-! ### Periods: Lemma 0 and the Chinese remainder theorem -/
 
 section Periods
 
@@ -532,6 +536,8 @@ theorem not_conjecture_A340882 :
   omega
 
 /-! ### A340883 -/
+
+/-! ### A340883 conjecture 2) -/
 
 end OeisA340882
 

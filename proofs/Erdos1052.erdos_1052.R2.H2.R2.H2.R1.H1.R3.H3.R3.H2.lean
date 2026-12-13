@@ -53,6 +53,8 @@ theorem prod3 : ∀ (P : Finset ℕ) (e : ℕ → ℕ), (P.filter (fun p => p % 
     · rw [if_neg hc]
       omega
 
+-- A unitary perfect number is positive and its unitary divisor sum equals 2 * n.
+-- Product formula: the unitary divisor sum of n is the product of (1 + p^a) over p^a || n.
 end LB2k1052
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R2_H2_R1_H1_R3_H3_R3.H2 :=
