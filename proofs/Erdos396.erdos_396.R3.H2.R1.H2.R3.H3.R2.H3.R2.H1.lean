@@ -1,14 +1,13 @@
 import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R3_H3_R2_H3_R2
 
--- Reused from the merged proof file proofs/Erdos396.erdos_396.R3.H2.R3.H2.R1.H2.R1.H2.R2.H1.lean of this repository (Apache 2.0), adapted to this identical step.
-
-open Finset
 open Finset
 
 namespace OMATplA6de
 
+
 section SqSieve
 open scoped Classical
+
 
 theorem sq_step (T m : ℕ) (hm : 1 ≤ m) : T / (m+1)^2 + T / (m+1) ≤ T / m := by
   rw [Nat.le_div_iff_mul_le hm]
@@ -32,22 +31,6 @@ theorem sq_tele (T B : ℕ) (hB : 1 ≤ B) :
     rw [Finset.sum_Ioc_succ_top hBM]
     have := sq_step T M (le_trans hB hBM)
     omega
-
-theorem sq_hsum (T B s : ℕ) (hB : 1 ≤ B) :
-    ∑ p ∈ Ioc B s, (T / p^2) + (s - B) ≤ T / B + s := by
-  by_cases hBs : B ≤ s
-  · have h1 := sq_tele T B hB s hBs
-    have h2 : s - B ≤ s := Nat.sub_le s B
-    generalize (∑ p ∈ Ioc B s, (T / p^2)) = X at *
-    generalize s - B = Y at *
-    generalize T / s = Z at *
-    generalize T / B = W at *
-    omega
-  · rw [Finset.Ioc_eq_empty_of_le (by omega)]
-    simp only [sum_empty]
-    have h3 : s - B = 0 := by omega
-    rw [h3]
-    exact Nat.zero_le _
 
 theorem sq_key (A p i u d : ℕ) (hp : p.Prime) (hcop : Nat.Coprime (p^2) A) (hA : i + 1 ≤ A)
     (hu : p^2 ∣ A*(u+1)-1-i) (hv : p^2 ∣ A*(u+d+1)-1-i) (h : u/p^2 = (u+d)/p^2) : d = 0 := by
@@ -104,7 +87,20 @@ theorem sq_count (k B A T : ℕ) (hBA : B ≤ A) (hBk : k + 2 ≤ B)
     have hsq : p^2 = p*p := sq p
     rw [hs, Nat.le_sqrt]
     omega
-  have hsum := sq_hsum T B s (by omega)
+  have hsum : ∑ p ∈ Ioc B s, (T / p^2) + (s - B) ≤ T / B + s := by
+    by_cases hBs : B ≤ s
+    · have h1 := sq_tele T B (by omega) s hBs
+      have h2 : s - B ≤ s := Nat.sub_le s B
+      generalize (∑ p ∈ Ioc B s, (T / p^2)) = X at *
+      generalize s - B = Y at *
+      generalize T / s = Z at *
+      generalize T / B = W at *
+      omega
+    · rw [Finset.Ioc_eq_empty_of_le (by omega)]
+      simp only [sum_empty]
+      have h3 : s - B = 0 := by omega
+      rw [h3]
+      exact Nat.zero_le _
   calc _ ≤ _ := card_le_card hsub
     _ ≤ ∑ i ∈ range (k+1), ∑ p ∈ (Ioc B s).filter Nat.Prime,
           ((range T).filter (fun u => p^2 ∣ A*(u+1)-1-i)).card :=
@@ -140,9 +136,17 @@ theorem f19 : ∀ k B T : ℕ, 2 * k + 2 ≤ B →
 
 end SqSieve
 
+
 section Popcount
 
+
 end Popcount
+
+section KummerDigit
+
+
+end KummerDigit
+
 
 end OMATplA6de
 
