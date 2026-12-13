@@ -120,6 +120,7 @@ end FiveDigits
 
 namespace FiveDigits
 def lane (d : ℕ) := 16^(d+1)
+
 private theorem shift_s (n A a : ℕ) (ha : a<2^n) : (2^n*A+a)>>>n=A := by
   rw [Nat.shiftRight_eq_div_pow, Nat.mul_add_div (by positivity : 0<2^n),
     Nat.div_eq_of_lt ha,Nat.add_zero]
@@ -331,6 +332,7 @@ theorem geom_closed (b n : ℕ) (hb : 1 < b) : (b^n-1)/(b-1)=geom b n := by
 theorem ones_geom (t : ℕ) : ones t=geom 16 t := by induction t with
   | zero => rfl
   | succ n ih => simp [ones,geom,ih]
+
 end FiveDigits
 
 namespace FiveDigits
