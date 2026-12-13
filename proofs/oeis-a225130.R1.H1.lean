@@ -1673,6 +1673,7 @@ open PowerSeries Finset
 end PrimeReciprocal
 
 namespace PrimeReciprocal
+
 end PrimeReciprocal
 /-! Kronecker substitution for polynomial identities -/
 
@@ -1753,12 +1754,14 @@ namespace Absolute
 open PowerSeries Finset
 abbrev PS := PowerSeries ℝ
 noncomputable def mass (F : PS) := ∑' n, ‖coeff n F‖
+
 end Absolute
 end PrimeReciprocal
 /-! The omitted prime tail at the fixed radius -/
 namespace PrimeReciprocal
 open PowerSeries Absolute Finset
 noncomputable section
+
 end
 end PrimeReciprocal
 namespace PrimeReciprocal
@@ -1771,6 +1774,7 @@ end PrimeReciprocal
 namespace PrimeReciprocal
 open PowerSeries Absolute
 noncomputable section
+
 end
 end PrimeReciprocal
 
@@ -2262,5 +2266,6 @@ theorem growth6_unconditional (n : ℕ) (hn : 600≤n) :
     (OMA.S_oeis_a225130.q n : ℝ) ≤ 10^10*((n:ℝ)+1)^2 := elementary_growth 6 (Or.inr rfl) n hn
 
 end KimberlingGrowth
+
 theorem OMA.solution : OMA.R_oeis_a225130_R1.H1 := by
   exact PrimeReciprocal.factor_6_of_growth KimberlingGrowth.growth6_unconditional

@@ -1718,6 +1718,8 @@ namespace Erdos1052.CoreBounds
 
 abbrev sigmaU (b : ℕ) := ∏ q ∈ b.primeFactors, (1 + q ^ b.factorization q)
 
+-- A multiplicative weight bounds the entire contribution of primes above x.
+-- For an odd prime q in the completion, d q is the odd part of q+1.
 def weight (x p : ℕ) : ℚ :=
   if p ≤ x then 1 + 2 / (x : ℚ) else (p : ℚ) / (p - 1 : ℚ)
 

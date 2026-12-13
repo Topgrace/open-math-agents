@@ -623,6 +623,10 @@ lemma a_succ_eq_cofactor (m : ℕ) :
 
 /-! ## Part 2: DFT Diagonalization and Block Determinant Identity -/
 
+/-! ## Part 3: Chebyshev Polynomial Factorization and Root Product -/
+
+/-! ## Part 4: Algebraic Roots and Recurrence Match to A005822 -/
+
 end A331905Proof
 
 theorem A331905Proof.stepH1 : OMA.R_oeis_a331905_R1.H1 := by

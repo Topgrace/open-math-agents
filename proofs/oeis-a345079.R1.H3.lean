@@ -1097,6 +1097,7 @@ lemma windowSum_case1_bounds {p q m s K L : ℕ}
         _ = A + 1 - (A - m) := Nat.card_Icc _ _
         _ ≤ m + 1 := by omega
     omega
+
 lemma evalC_caseI_eq_windowSum {p q γ K M : ℕ} (hp : 2 < p) (hq : 2 * p < q)
     (hodd : Nat.Coprime 2 p) (hγ : γ * q % p = 1) (hγlt : γ < p)
     (hK : K + 2 * (p - 1) + 2 * q < p * q) :
@@ -2021,6 +2022,8 @@ lemma a_pqr_eq {p q r γ : ℕ} {lo hi : ℤ}
       exact (hbound _ (Nat.mod_lt _ hpq0) _).1
   rw [hsup, hinf]
 
+/-! ### Part 4: Small cases k = 0, 1, 2, 3, 4, 5, 6, 7 -/
+
 lemma evalC_bounds_of_breakpoints {p q γ K : ℕ} {lo hi : ℤ}
     (h0 : lo ≤ 0 ∧ 0 ≤ hi)
     (hx : ∀ u ∈ Finset.range p, lo ≤ evalC p q γ K ((K + 2 * u) % (p * q)) ∧
@@ -2114,6 +2117,9 @@ lemma a_k7 : a (7 * 23 * 241) = 7 := by
 
 end OMA.A345079Proof
 
+-- Step oeis-a345079.R1.H3: the odd case of OMA.A345079Proof.exists_spread_ge_8 (parent proof above, by @PrimordialAA),
+-- restated so that the three primes p < q < r of the construction are exposed; s = 2, 3 use the
+-- parent's a_k5 and a_k7.
 namespace OMA.A345079Proof
 open Polynomial Finset OMA.S_oeis_a345079
 

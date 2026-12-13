@@ -105,12 +105,16 @@ setup() {
     "$fx/claim.json" "$fx/out" "$fx/result.json" "$fx/result.real" "$fx/jobstate" "$fx/gh.log" "$fx/evil"* "$fx/big" "$fx/runs.json" \
     "$fx/arts.json" "$fx/art.zip" "$fx/cancels" "$fx/land.out" "$fx/zip"
   git init -q --bare -b main "$fx/origin.git"; git init -q -b main "$fx/seed"
+  git -C "$fx/origin.git" config uploadpack.allowFilter true   # (partial clones as on GitHub: lazy reads exercised)
+  git -C "$fx/origin.git" config uploadpack.allowAnySHA1InWant true   # (a tree asked for by id, as GitHub allows: tree_ready)
   mkdir -p "$fx/seed/statements" "$fx/seed/proofs" "$fx/seed/data"; echo '{}' > "$fx/seed/data/catalog.json"
   echo "s2" > "$fx/seed/statements/s2.lean"; echo "s3" > "$fx/seed/statements/s3.lean"; echo "a long proof of s3" > "$fx/seed/proofs/s3.lean"
   git -C "$fx/seed" add -A && GIT_COMMITTER_DATE="2026-11-01T00:00:00Z" git -C "$fx/seed" commit -qm main
   git -C "$fx/seed" push -q "file://$fx/origin.git" main
-  local w; for w in claim work land; do
-    git clone -q --filter=blob:none --no-checkout "file://$fx/origin.git" "$fx/ws-$w" 2>/dev/null; git -C "$fx/ws-$w" checkout -q main
+  local w f; for w in claim work land; do
+    # (as the workflows: the claim and land jobs blob-less, the rented work job tree-less)
+    f=blob:none; [[ $w != work ]] || f=tree:0
+    git clone -q --filter=$f --no-checkout "file://$fx/origin.git" "$fx/ws-$w" 2>/dev/null; git -C "$fx/ws-$w" checkout -q main
   done
   mkdir -p "$fx/repo/tools"
   cp "$TOOLS/site_batch.sh" "$TOOLS/site_batch_remote.sh" "$TOOLS/site_split.sh" "$TOOLS/batch_lib.sh" "$TOOLS/leanfast.py" "$fx/repo/tools/"
@@ -720,7 +724,9 @@ assert ld["if"] == "${{ !cancelled() && needs.site_claim.result == 'success' && 
 # (a claim that got nothing: work=0, so site-land runs and starts the lane's next run, empties counted)
 clr = [s for s in J["site_claim"]["steps"] if s.get("id") == "claim"][0]["run"]
 assert "if (( rc == 0 )) && ! grep -qE '^(work|emptynote)=' \"$SITE_SPLIT_OUT\" 2> /dev/null; then printf 'claimed=0\\nwork=0\\n' >> \"$GITHUB_OUTPUT\"; fi" in clr, clr
-assert "(( try < 4 && $(date +%s) + 300 + 55 * 60 <= CLAIM_T0 + 75 * 60 )) || break" in clr and cl["timeout-minutes"] == 75, clr
+# (the tries' time gate, read once as "more": no other try without it, after an emptynote answer or a plain empty one)
+assert "more=0; (( try < 4 && $(date +%s) + 300 + 55 * 60 <= CLAIM_T0 + 75 * 60 )) && more=1" in clr and cl["timeout-minutes"] == 75, clr
+assert "if (( ! more )); then echo" in clr and "(( more )) || break" in clr, clr
 assert '"$SITE_SPLIT_OUT" || (( $? == 1 )); } >> "$GITHUB_OUTPUT"' in clr and '"$GITHUB_OUTPUT" || true' not in clr, clr
 assert cl["steps"][0]["run"] == 'echo "CLAIM_T0=$(date +%s)" >> "$GITHUB_ENV"', cl["steps"][0]
 dl = [s for s in ld["steps"] if str(s.get("uses", "")).startswith("actions/download-artifact@")]

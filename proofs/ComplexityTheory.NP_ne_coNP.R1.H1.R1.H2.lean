@@ -2967,6 +2967,12 @@ theorem isPolyTime_foldlCtx {α β γ : Type}
     outputsFun := fun p => Classical.choice (hout p)
   }⟩
 
+/- ### Binary multiplication -/
+
+/- ### Binary comparison -/
+
+/- ### List sums and lengths -/
+
 end OMA.CookReckhowMachine
 
 /- End of the adapted machine combinators. -/

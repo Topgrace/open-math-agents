@@ -157,6 +157,7 @@ lemma rep_mul_apply (X : TopRep k G) (g₁ g₂ : G) (m : X) :
   rfl
 
 -- 3. Conjugation homomorphism and invariance of kernels on H¹(G, X)
+
 lemma add_comm_four {A : Type*} [AddCommGroup A] {a b c d e f : A}
     (h1 : a - b = c) (h2 : c - d = e - f) : (a - e) - (b - f) = d := by
   rw [← sub_eq_zero]
@@ -525,6 +526,8 @@ lemma exists_retraction_of_isOpen {A B : Type u} [Group A] [TopologicalSpace A] 
     rw [hrba, mul_assoc]
   rw [heq, hinv_mul, hinv_left]
 
+-- 6. Mackey local triviality for corMap!
+
 end Part1_Cohomology
 
 section Part2_Galois
@@ -541,6 +544,7 @@ lemma gal_ext {F : Type*} [Field F] {σ τ : Field.absoluteGaloisGroup F}
 lemma galApply_mul {F : Type*} [Field F] (σ τ : Field.absoluteGaloisGroup F)
     (x : AlgebraicClosure F) : galApply (σ * τ) x = galApply σ (galApply τ x) := rfl
 
+-- 1. Absolute Galois groups in characteristic 0 are compact, T2, hence locally compact
 lemma compactSpace_absoluteGaloisGroup (F : Type*) [Field F] [CharZero F] :
     CompactSpace (Field.absoluteGaloisGroup F) := by
   have : IsGalois F (AlgebraicClosure F) := {}
@@ -1107,6 +1111,7 @@ lemma map_iso_ker_iff {k : Type*} [Ring k] [TopologicalSpace k]
     rw [h0, map_zero]
 
 -- 8. Mackey conjugation lemma: θγ is conjugate to (map e_γ').comp κ
+
 end NumberFieldGalois
 
 end Part2_Galois
@@ -1117,6 +1122,12 @@ open NumberField IsDedekindDomain HeightOneSpectrum WithZeroMulInt WithZero
 variable (K : Type) [Field K] [NumberField K]
 
 -- Helper: bijectivity of AlgebraicClosure F →ₐ[F] M for algebraic extensions
+
+-- Helper: finite-dimensionality of adjoin L (range e)
+
+-- Helper: nonarchimedean bound on finite sums
+
+-- Helper: continuous extension of a ring hom F →+* B from WithVal (v.valuation F) to v.adicCompletion F
 lemma exists_adicCompletion_extension {F : Type} [Field F] [NumberField F]
     {B : Type} [NormedField B] [CompleteSpace B]
     (v : HeightOneSpectrum (𝓞 F)) (e : F →+* B)
@@ -1263,6 +1274,11 @@ lemma exists_fin_completion_map (w : HeightOneSpectrum (𝓞 K)) :
   exact ⟨v, f, hf⟩
 
 -- Direction 2a: Infinite place for cor
+
+-- Direction 2b: Helper on an abstract complete nonarchimedean normed field B
+
+-- Direction 2b: Finite place for cor
+
 end Part3_Places
 
 section Part4_Assembly
