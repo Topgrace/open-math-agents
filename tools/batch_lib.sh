@@ -29,6 +29,7 @@
 build_open_paths() {
   local queue=$1 out=$2 nums=() refs=() n a c mb sha ref chunk=() deadline left rc kept files diff_deadline i t step order
   local -A unread=()
+  local t0_map=$(date +%s)
   [[ -r $queue ]] || { echo "open batches map: the list $queue cannot be read" >&2; return 1; }
   : > "$out" && : > "$out.missing" && : > "$out.nohead" && rm -f "$out.partial" ||
     { echo "open batches map: cannot write $out" >&2; return 1; }
@@ -93,12 +94,25 @@ build_open_paths() {
   local GIT_NO_LAZY_FETCH=1; export GIT_NO_LAZY_FETCH
   # fetch what this checkout does not have yet, 50 heads at a time, while the budget lasts (a head whose files are kept
   # needs no fetch: its entry is read below)
+  # which heads this checkout already has: one git cat-file for all of them (was one git per head: ~4,000-8,000 runs
+  # a pass), and their refs in one update-ref. A head whose check fails is fetched below, as before.
+  local -A here=() head_of=()
+  local t_start=$(date +%s) t_fetch t_read
+  while read -r sha ref; do [[ $sha =~ ^[0-9a-f]{40}$ ]] && { n=${ref#refs/pull/}; n=${n%/head}; head_of[$n]=$sha; }; done < "$out.heads"
+  awk '$1 ~ /^[0-9a-f]{40}$/ { print $1 }' "$out.heads" | sort -u |
+    GIT_NO_LAZY_FETCH=1 timeout 120 git -C "$WS" cat-file --batch-check='%(objectname) %(objecttype)' 2>/dev/null > "$out.here" || : > "$out.here"
+  while read -r sha t; do [[ $t == commit ]] && here[$sha]=1; done < "$out.here"
+  rm -f "$out.here"
   while read -r sha ref; do
     n=${ref#refs/pull/}; n=${n%/head}
     [[ -n ${good[$sha]:-} ]] && continue
+    [[ -n ${here[$sha]:-} ]] && printf 'update refs/batch/open/%s %s\n' "$n" "$sha"
+  done < "$out.heads" | git -C "$WS" update-ref --stdin 2>/dev/null || true
+  while read -r sha ref; do
+    n=${ref#refs/pull/}; n=${n%/head}
+    [[ -n ${good[$sha]:-} || -n ${here[$sha]:-} ]] && continue
     # GIT_NO_LAZY_FETCH: $WS is a partial clone, where a missing object makes git fetch it from origin one by one, with
     # no time limit (37 silent minutes on 1 Dec, ~950 heads); a head not here is fetched below, in chunks, under the budget
-    if GIT_NO_LAZY_FETCH=1 git -C "$WS" cat-file -e "$sha^{commit}" 2>/dev/null; then git -C "$WS" update-ref "refs/batch/open/$n" "$sha"; continue; fi
     chunk+=("+$ref:refs/batch/open/$n")
     if (( ${#chunk[@]} >= 50 )); then
       left=$(( deadline - $(date +%s) )); (( left > 10 )) || { : > "$out.partial"; break; }
@@ -111,15 +125,24 @@ build_open_paths() {
     if (( left > 10 )); then timeout "$left" git -C "$WS" fetch -q --no-tags origin "${chunk[@]}" 2>/dev/null || : > "$out.partial"
     else : > "$out.partial"; fi
   fi
-  local used=0 fresh=0
+  local used=0 fresh=0 line np k
+  t_fetch=$(date +%s)
   diff_deadline=$(( $(date +%s) + ${BATCH_MAP_DIFF_SECONDS:-600} ))
   while read -r n a c; do
     [[ $n =~ ^[1-9][0-9]*$ ]] || continue
     if [[ -n ${unread[$n]:-} ]]; then echo "$n" >> "$out.missing"; continue; fi   # its head could not be listed
-    sha=$(awk -v r="refs/pull/$n/head" '$2 == r { print $1; exit }' "$out.heads")
+    sha=${head_of[$n]:-}   # (looked up in memory: was one awk over every head per batch)
     if [[ -z $sha ]]; then echo "$n" >> "$out.nohead"; continue; fi   # no head on GitHub: it cannot land
     if [[ -n ${good[$sha]:-} ]]; then   # read before (this job or an earlier one) and still right: its files, as then
-      awk -v n="$n" -v a="$a" -v c="${c:-}" 'FNR > 2 && $0 != "oma-open-map end" { print $0 "\t" n "\t" a "\t" c }' "$kept/$sha" >> "$out" || return 1
+      # (read here, no process per batch: _open_map_valid found the entry whole, its paths lines 3 to the end line)
+      # (its P path lines exactly, the count in its header, which _open_map_valid checked: a file named "oma-open-map end"
+      # is a path like any other; a write that fails fails the map)
+      { read -r _ _ _ _ np && read -r _ && [[ $np =~ ^[0-9]{1,9}$ ]] || return 1
+        np=$(( 10#$np ))   # (decimal, as _open_map_valid's awk reads it: "010" is 10, not octal 8)
+        for (( k = 0; k < np; k++ )); do
+          IFS= read -r line || return 1
+          printf '%s\t%s\t%s\t%s\n' "$line" "$n" "$a" "${c:-}" || return 1
+        done; } < "$kept/$sha" >> "$out" || return 1
       used=$(( used + 1 )); continue
     fi
     if (( $(date +%s) > diff_deadline )); then echo "$n" >> "$out.missing"; : > "$out.partial"; continue; fi   # out of time: not covered
@@ -138,7 +161,8 @@ build_open_paths() {
     _open_map_entry "$kept" "$sha" "$mb" "$files" && fresh=$(( fresh + 1 ))
     [[ -z $files ]] || awk -v n="$n" -v a="$a" -v c="${c:-}" 'NF { print $0 "\t" n "\t" a "\t" c }' <<< "$files" >> "$out" || return 1
   done < "$order"
-  echo "open batches map: $used heads from the kept file lists, $fresh read now" >&2
+  t_read=$(date +%s)
+  echo "open batches map: $used heads from the kept file lists, $fresh read now (heads listed and checked $(( t_start - t0_map ))s, fetched $(( t_fetch - t_start ))s, read $(( t_read - t_fetch ))s)" >&2
   [[ -s $out.missing ]] && echo "open batches with a head not in the map this pass (not fetched in time): $(wc -l < "$out.missing")" >&2
   [[ -s $out.nohead ]] && echo "open batches with no head on GitHub, or a head sharing no history with main (cannot land, not mapped): $(wc -l < "$out.nohead")" >&2
   unset GIT_NO_LAZY_FETCH
@@ -185,7 +209,7 @@ _open_map_valid() {
     xargs -0 -r awk '
       function done_() { if (cur != "" && ok && nlines == np + 3 && last == "oma-open-map end") print cur, mb, roots }
       FNR == 1 { done_(); cur = FILENAME; sub(/.*\//, "", cur); nlines = 1; last = ""
-        ok = (NF == 5 && $1 == "oma-open-map" && $2 == "3" && $3 ~ /^[0-9a-f]{40}$/ && $4 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+$/)
+        ok = (NF == 5 && $1 == "oma-open-map" && $2 == "3" && $3 ~ /^[0-9a-f]{40}$/ && $4 ~ /^(0|[1-9][0-9]*)$/ && $5 ~ /^(0|[1-9][0-9]*)$/ && length($4) <= 9 && length($5) <= 9)
         mb = $3; nr = $4 + 0; np = $5 + 0; roots = ""; next }
       { nlines++; last = $0 }
       FNR == 2 { if ($1 != "roots" || NF != nr + 1) ok = 0; for (i = 2; i <= NF; i++) { if ($i !~ /^[0-9a-f]{40}$/) ok = 0; roots = roots " " $i } next }
@@ -768,6 +792,20 @@ merger_push_ok() {
   (( merger_push_s <= 150 )) || merger_push_s=150
 }
 
+# A landing's own cap on its waits for the merger's turn: BATCH_LAND_YIELD_CAP (600) seconds from its FIRST real wait
+# (land_yield_stamp), then it pushes as outside any turn (0: no cap of its own, the 90 waits' cap alone, as before).
+# merger_yield_for counts its BATCH_MERGER_YIELD from the newest group it saw, so with groups ~3 min apart it never ran
+# out, and a landing that missed the 45 s opening (its fetch and plan take longer) waited until the 90-wait cap, ~35 min
+# (12 Dec: the site lanes, fixed by the same cap in tools/site_batch.sh: [site] 38 -> 98 files/h the next hour). No
+# wait yet (an opening, a push gap, a starved or idle merger) uses none of it. land_yield_t0: the caller's, 0 per landing.
+land_yield_capped() {  # 0 while this landing may still wait
+  local y=${BATCH_LAND_YIELD_CAP:-600}
+  [[ $y =~ ^[0-9]{1,5}$ ]] || y=600
+  (( 10#$y > 0 && ${land_yield_t0:-0} > 0 )) || return 0
+  (( $(date +%s) - land_yield_t0 < 10#$y ))
+}
+land_yield_stamp() { (( ${land_yield_t0:-0} > 0 )) || land_yield_t0=$(date +%s); }
+
 # The ids flagged in the review files the merger reads (tools/flagged_hold.sh) at commit $1, one per line, in a file
 # (cached per commit). Fails when a review file is in that tree but cannot be read: the batch job's blob-less clone reads
 # file contents from GitHub, which fails under load, and an unreadable file must never count as "nothing flagged".
@@ -797,6 +835,117 @@ flagged_on() {  # $1 commit, $2 statement id: 0 flagged, 1 not flagged, 2 unknow
   return 1
 }
 
+# (tools/batch_pr.sh --land-group: its planned chain, $chainf, members ("<pr>:<commit>"), tip)
+# group_rebase <plan's main> <main now>: the planned group's chain made again on <main now>, in seconds, when main's change
+# since the plan touches none of what the plan read: the files the chain lands ($chainf), their prerequisites (their
+# statements or reductions: whether they are on main, unchanged), and the review files (the flags). Each member's commit
+# again with the same files, the same pull request head as second parent and the same message, on the one before
+# (members, tip updated). 1: planned again (main touched one of them, or a git step failed)
+group_rebase() {
+  local from=$1 to=$2 ch watch p pre m n c prev idx tree msg st mode blob path dt rc out=()
+  (( ${#members[@]} )) && [[ -s $chainf ]] || return 1   # (no chain to make again: planned again)
+  git -C "$WS" merge-base --is-ancestor "$from" "$to" 2>/dev/null || return 1
+  ch=$(git -C "$WS" diff --name-only --no-renames "$from" "$to" 2>/dev/null) || return 1
+  watch=$'content/open_review.json\ncontent/community_review.json'
+  while read -r p; do
+    [[ -n $p ]] || continue; watch+=$'\n'"$p"
+    while pre=$(prerequisite_of "$p"); do watch+=$'\n'"$pre"; p=$pre; done
+  done < "$chainf"
+  if [[ -n $ch ]]; then
+    rc=0; grep -qxF -f <(printf '%s\n' "$watch") <<< "$ch" || rc=$?
+    (( rc == 1 )) || return 1   # (0: main touched what the plan read; 2: grep failed: planned again either way)
+  fi
+  prev=$to
+  for m in "${members[@]}"; do
+    n=${m%%:*}; c=${m#*:}
+    # (the member's own change, read whole first: a failed or empty read is planned again, never a partial commit)
+    dt=$(git -C "$WS" diff-tree -r --no-renames --no-commit-id "$c^1" "$c" 2>/dev/null) && [[ -n $dt ]] || return 1
+    idx=$(mktemp "${BC}.idx.XXXXXX") || return 1
+    GIT_INDEX_FILE=$idx git -C "$WS" read-tree "$prev" || { rm -f "$idx"; return 1; }
+    while IFS=$'\t' read -r st path; do
+      read -r _ mode _ blob st <<< "$st"
+      case $st in
+        A|M) GIT_INDEX_FILE=$idx git -C "$WS" update-index --add --cacheinfo "$mode,$blob,$path" || { rm -f "$idx"; return 1; } ;;
+        D) GIT_INDEX_FILE=$idx git -C "$WS" update-index --force-remove -- "$path" || { rm -f "$idx"; return 1; } ;;
+        *) rm -f "$idx"; return 1 ;;
+      esac
+    done <<< "$dt"
+    # (--missing-ok: the blobs main landed meanwhile are not here in the blob-less clone, and the tree needs none of them)
+    tree=$(GIT_INDEX_FILE=$idx git -C "$WS" write-tree --missing-ok) || { rm -f "$idx"; return 1; }
+    rm -f "$idx"
+    msg=$(git -C "$WS" log -1 --format=%B "$c") || return 1
+    c=$(git -C "$WS" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+      commit-tree "$tree" -p "$prev" -p "$(git -C "$WS" rev-parse "$c^2")" -m "$msg") || return 1
+    out+=("$n:$c"); prev=$c
+  done
+  members=("${out[@]}"); tip=$prev
+  echo "$(date -u +%H:%M:%S) main moved since the plan (${from:0:10}..${to:0:10}, nothing the plan read): the chain made again on it" >&2
+}
+# group_open_same: 0 when every member's pull request is still open, on main, at the head it was checked at (as
+# head_still_checked, read again right before the push); 1 when one was closed, retargeted or moved (planned again); 2 when
+# one could not be read (the plan kept, tried again). The members are read at once, each read cut at BATCH_OPEN_READ_S
+# (15 s): eight one after another outlast the merger's opening (45 s).
+group_open_same() {
+  local m t=${BATCH_OPEN_READ_S:-15} rc=0 pids=() ns=() wants=() st=() i dir
+  (( ${#members[@]} )) || return 1
+  [[ $t =~ ^[0-9]{1,3}$ ]] && (( 10#$t > 0 )) || t=15
+  for m in "${members[@]}"; do   # every head first (a member that cannot be read here: planned again)
+    ns+=("${m%%:*}"); wants+=("$(git -C "$WS" rev-parse --verify -q "${m#*:}^2" 2>/dev/null)") || return 1
+  done
+  dir=$(mktemp -d "$BC.open.XXXXXX") || return 2   # this call's own answers only
+  for i in "${!ns[@]}"; do
+    ( timeout -k 1 "$(( 10#$t ))" bash -c 'gh "$@"' _ api "repos/$REPO/pulls/${ns[$i]}" > "$dir/$i.part" 2> /dev/null &&
+      mv -f -- "$dir/$i.part" "$dir/$i.json" ) &
+    pids+=("$!")
+  done
+  for i in "${!pids[@]}"; do st[$i]=0; wait "${pids[$i]}" || st[$i]=$?; done
+  for i in "${!ns[@]}"; do
+    if (( st[i] )) || ! jq -e 'type == "object" and (.head.sha | type == "string")' "$dir/$i.json" > /dev/null 2>&1; then rc=2; continue; fi
+    jq -e --arg h "${wants[$i]}" '.state == "open" and .head.sha == $h and .base.ref == "main"' "$dir/$i.json" > /dev/null || { rc=1; break; }
+  done
+  rm -rf -- "$dir"
+  return "$rc"
+}
+# group_tried <tip>: notes a push about to be tried (tried+=, with the members and each member's land.try.sh as they are
+# now, or that it has none); 1 when the note could not be written whole (not pushed then)
+group_tried() {
+  local m n d="$BC.tried.${#tried[@]}"
+  rm -rf -- "$d" && mkdir -p "$d" || return 1
+  printf '%s\n' "${members[@]}" > "$d/members" || return 1
+  for m in "${members[@]}"; do
+    n=${m%%:*}
+    if [[ -f $BC.$n/land.try.sh ]]; then cp -- "$BC.$n/land.try.sh" "$d/land.try.$n.sh" || return 1
+    else : > "$d/none.$n" || return 1; fi
+  done
+  : > "$d/whole" || return 1
+  tried+=("$1")
+}
+# group_took_late <main>: 0 when a push tried earlier is on <main> (its answer lost): the members and records of that push
+# are restored (what it pushed is what lands, is credited and reported), the newest such push first; 2 when such a push
+# is on main but its records could not be restored (nothing restored: not reported as landed, left for a later pass)
+group_took_late() {
+  local k m n d ms=()
+  for (( k = ${#tried[@]} - 1; k >= 0; k-- )); do
+    git -C "$WS" merge-base --is-ancestor "${tried[$k]}" "$1" 2>/dev/null || continue
+    d="$BC.tried.$k"
+    { [[ -f $d/whole ]] && mapfile -t ms < "$d/members" && (( ${#ms[@]} )); } || { echo "$(date -u +%H:%M:%S) a group push tried before (${tried[$k]:0:10}) is on main, but its records are lost" >&2; return 2; }
+    for m in "${ms[@]}"; do
+      n=${m%%:*}
+      if [[ -f $d/land.try.$n.sh ]]; then cp -- "$d/land.try.$n.sh" "$BC.$n/land.try.sh.r" || return 2
+      elif [[ -f $d/none.$n ]]; then rm -f -- "$BC.$n/land.try.sh.r"
+      else return 2; fi
+    done
+    for m in "${ms[@]}"; do
+      n=${m%%:*}
+      if [[ -f $d/land.try.$n.sh ]]; then mv -f -- "$BC.$n/land.try.sh.r" "$BC.$n/land.try.sh" || return 2
+      else rm -f -- "$BC.$n/land.try.sh" || return 2; fi
+    done
+    members=("${ms[@]}"); tip=${tried[$k]}
+    echo "$(date -u +%H:%M:%S) a group push tried before (${tip:0:10}) is on main: its answer was lost" >&2
+    return 0
+  done
+  return 1
+}
 prerequisite_of() {  # the statement or reduction a submission is checked against (none for a statement)
   local p=$1 id target
   id=$(basename "$p" .lean)

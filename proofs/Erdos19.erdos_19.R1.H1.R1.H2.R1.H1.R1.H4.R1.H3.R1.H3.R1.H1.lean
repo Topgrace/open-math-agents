@@ -359,6 +359,7 @@ end E19Cert
 
 namespace E19Catalog
 
+/-- A reached relabeling of all large lines, with coloured states, colours the family. -/
 theorem color_of_reached {n : ℕ} {ι : Type*} (states : ι → Finset (Finset (Fin n)))
     (colored : ∀ i, ∃ c : Finset (Fin n) → Fin n, ∀ A B,
       eligible (states i) A → eligible (states i) B → A ≠ B →
@@ -623,6 +624,8 @@ theorem fits_of_linear {n : ℕ} {blocks : List ℕ} (bound : ∀ u ∈ blocks, 
   have cards := linear _ (mem_image_of_mem _ (List.mem_toFinset.mpr hu))
   rw [← E19Mask.count_encode, E19Mask.encode_inter, E19Mask.encode_decode (bound u hu)] at cards
   exact decide_eq_true cards
+
+/- Packed certificate rows: a row is one natural number (see the generator notes). -/
 
 def takeN (w : ℕ) : ℕ → ℕ → List ℕ
   | 0, _ => []
@@ -1314,6 +1317,7 @@ theorem solveW {n K M P s f t r : ℕ} (hn : 0 < n) (hK : 1 ≤ K) {codes : List
   · exact Finset.mem_filter.mpr ⟨hbH, by omega⟩
   · exact Finset.mem_filter.mpr ⟨wsH A hA, ws3 A hA⟩
 
+/-- The downward part of a leaf class, from bounds on the counts in a family with one `K`-line. -/
 theorem Dset_of {n K s f t r : ℕ} (L : Finset (Finset (Fin n))) (b : Finset (Fin n))
     (only : ∀ A ∈ L, 3 ≤ A.card → A.card = K → A = b)
     (hs : ∀ x ∈ b, ∀ S : Finset (Finset (Fin n)), (∀ a ∈ S, a ∈ L ∧ x ∈ a ∧ a.card = 3) →
@@ -1345,6 +1349,9 @@ theorem Dset_of {n K s f t r : ℕ} (L : Finset (Finset (Fin n))) (b : Finset (F
     refine ⟨hxb, _, h2, fun a ha => ?_⟩
     obtain ⟨haF, hc3, hxa⟩ := Finset.mem_filter.mp ha
     exact ⟨(Finset.mem_filter.mp haF).1, hxa, hc3⟩
+
+/- Phase rows: witness states kept up to relabeling (compared as sets), with witness kinds that
+do not depend on the labels. -/
 
 end E19C
 

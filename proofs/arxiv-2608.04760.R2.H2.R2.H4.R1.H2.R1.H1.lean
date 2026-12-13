@@ -552,6 +552,9 @@ theorem site_card_ge (A : Finset ℕ) (hk : 2 ≤ A.card) :
   have := card_ge_two_mul_sub_three (sortedFn_strictMonoOn A) hk
   rwa [image_sortedFn] at this
 
+/-! ## Ordered slots, fresh flags, novelty budget, nested witnesses -/
+
+/-- Interior pairs `(i,j)` with `1 ≤ i < j ≤ k-2`, in lexicographic order. -/
 def interiorPairsOrdered (k : ℕ) : List (ℕ × ℕ) :=
   (List.range' 1 (k - 3)).flatMap (fun i => (List.range' (i + 1) (k - 2 - i)).map (fun j => (i, j)))
 
@@ -601,6 +604,7 @@ lemma interiorPairsOrdered_nodup (k : ℕ) : (interiorPairsOrdered k).Nodup := b
   simp only [Prod.mk.injEq] at h
   omega
 
+/-- Fresh flags: one per element of `rest`, true iff it is not among the earlier values. -/
 def fresh (prior : List ℕ) : List ℕ → List Bool
   | [] => []
   | x :: rest => (!prior.contains x) :: fresh (x :: prior) rest
@@ -2632,6 +2636,7 @@ theorem R_mono {A B : Finset ℕ} (h : A ⊆ B) : R A ⊆ R B := by
   obtain ⟨a, ha, b, hb, hab, rfl⟩ := mem_R.1 hs
   exact mem_R.2 ⟨a, h ha, b, h hb, hab, rfl⟩
 
+/-- Locally dense prefix in counting form: `a_i < 2i` for `1 ≤ i ≤ k − 2`. -/
 def LocallyDense (A : Finset ℕ) : Prop :=
   ∀ i, 1 ≤ i → i + 2 ≤ A.card → i + 1 ≤ (A.filter (· < 2 * i)).card
 
@@ -2648,12 +2653,15 @@ Wang–Tang 2608.04760v2 §4 (P2, P2-1, P2-2 = Propositions 4.20-4.22; P7-1, P7,
 namespace OMA.FL.S2
 open Finset OMA.FL
 
+/-- Sporadic members of LL3-4 (v2 Lemma 4.18) with top two `2k - 4, 2k - 3` (k = 8, 9, 10). -/
 def S2 : Finset (Finset ℕ) :=
   {{0, 1, 2, 6, 7, 8, 12, 13}, {0, 1, 5, 6, 7, 8, 12, 13}, {0, 1, 5, 6, 7, 11, 12, 13},
    {0, 3, 4, 7, 8, 9, 12, 13}, {0, 1, 2, 6, 7, 8, 9, 14, 15}, {0, 1, 6, 7, 8, 9, 13, 14, 15},
    {0, 3, 4, 7, 8, 10, 11, 14, 15}, {0, 1, 2, 7, 8, 9, 10, 15, 16, 17},
    {0, 1, 5, 6, 7, 10, 11, 12, 16, 17}, {0, 1, 5, 6, 9, 10, 11, 14, 15},
    {0, 1, 4, 5, 6, 9, 10, 14, 15}, {0, 4, 5, 6, 9, 10, 11, 14, 15}}
+
+/-! ### The six forward statements (proofs: B2-style files `S2_P2.lean`, `S2_P7.lean`) -/
 
 end OMA.FL.S2
 
@@ -2681,10 +2689,12 @@ def Normal (A : Finset ℕ) (l : ℕ) : Prop :=
 def LD (A : Finset ℕ) (l : ℕ) : Prop :=
   (∀ a ∈ A, a ≠ 0 → a ≠ l → a < 2 * (A.filter (· < a)).card) ∧ 2 * A.card ≤ l + 2
 
+/-- **E** (critical, repaired at `k ≤ 7`). Stage one: R2.H2.R2.H1 for `k ≥ 8`, R2.H2.R2.H2.R1.H1 below. -/
 def E : Prop :=
   ∀ (A : Finset ℕ) (l : ℕ), 3 ≤ A.card → Normal A l → (l + 4 = 2 * A.card ∨ l + 3 = 2 * A.card) →
     3 * A.card - 7 ≤ (R A).card ∨ A = {0, 1, 4, 5, 6, 9, 10} ∨ A = {0, 2, 3, 5, 7, 8, 10}
 
+/-- **F** (Theorem F with the forward equality shapes). -/
 def F : Prop :=
   ∀ (A : Finset ℕ) (l : ℕ), 3 ≤ A.card → Normal A l → LD A l →
     3 * A.card - 7 ≤ (R A).card ∧
